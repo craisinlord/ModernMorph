@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.tysontheember.examplemod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "examplemod.mixins.refmap.json",
+  "mixins": [
+  ],
+  "client": [
+    "client.TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
