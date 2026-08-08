@@ -4,19 +4,16 @@
   "version": "${version}",
   "name": "${mod_name}",
   "description": "${mod_description}",
-  "authors": ["TysonTheEmber"],
-  "contact": {
-    "homepage": "https://tysontheember.dev"
-  },
+  "authors": ["OG69 Dev", "iChun"],
   "license": "${mod_license}",
   "environment": "*",
 
   "entrypoints": {
     "main": [
-      "net.tysontheember.examplemod.fabric.ExampleModFabric"
+      "com.craisinlord.morph.fabric.MorphFabric"
     ],
     "client": [
-      "net.tysontheember.examplemod.fabric.ExampleModFabricClient"
+      "com.craisinlord.morph.fabric.MorphFabricClient"
     ]
   },
 

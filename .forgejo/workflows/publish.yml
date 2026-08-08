@@ -12,20 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Forge 1.20.1
-            subproject: forge-1.20.1
-            jar_glob: "forge-1.20.1/build/libs/*.jar"
-            mc_version: "1.20.1"
-            loader: forge
-            standalone: true
-
-          - name: Fabric 1.20.1
-            subproject: fabric-1.20.1
-            gradle_task: ":fabric-1.20.1:build"
-            jar_glob: "fabric-1.20.1/build/libs/*.jar"
-            mc_version: "1.20.1"
-            loader: fabric
-
           - name: Fabric 1.21.1
             subproject: fabric-1.21.1
             gradle_task: ":fabric-1.21.1:build"
@@ -40,49 +26,17 @@ jobs:
             mc_version: "1.21.1"
             loader: neoforge
 
-          - name: Fabric 26.1
-            subproject: fabric-26.1
-            gradle_task: ":fabric-26.1:build"
-            jar_glob: "fabric-26.1/build/libs/*.jar"
-            mc_version: |
-              26.1
-              26.1.1
-              26.1.2
-            loader: fabric
-
-          - name: NeoForge 26.1
-            subproject: neoforge-26.1
-            gradle_task: ":neoforge-26.1:build"
-            jar_glob: "neoforge-26.1/build/libs/*.jar"
-            mc_version: |
-              26.1
-              26.1.1
-              26.1.2
-            loader: neoforge
-
     name: Publish ${{ matrix.name }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Setup Java 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
@@ -122,14 +76,7 @@ jobs:
           esac
 
       - name: Build ${{ matrix.name }}
-        run: |
-          if [[ "${{ matrix.standalone }}" == "true" ]]; then
-            export JAVA_HOME="$JAVA_HOME_17_X64"
-            cd "${{ matrix.subproject }}"
-            ./gradlew build -Pmod_version=${{ steps.version.outputs.version }} --no-daemon
-          else
-            ./gradlew ${{ matrix.gradle_task }} -Pmod_version=${{ steps.version.outputs.version }} --no-daemon
-          fi
+        run: ./gradlew ${{ matrix.gradle_task }} -Pmod_version=${{ steps.version.outputs.version }} --no-daemon
 
       - name: Resolve jar path
         id: jar
@@ -198,23 +145,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Setup Java 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
@@ -238,30 +173,15 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Using version: $VERSION"
 
-      - name: Publish non-forge artifacts to Forgejo Maven
+      - name: Publish artifacts to Forgejo Maven
         if: github.ref_type == 'tag'
         env:
           FORGEJO_ACTOR: ${{ github.actor }}
           FORGEJO_TOKEN: ${{ secrets.MAVEN_PUBLISH_TOKEN }}
         run: |
           ./gradlew \
-            :fabric-1.20.1:publishMavenJavaPublicationToForgejoRepository \
             :fabric-1.21.1:publishMavenJavaPublicationToForgejoRepository \
-            :fabric-26.1:publishMavenJavaPublicationToForgejoRepository \
             :neoforge-1.21.1:publishMavenJavaPublicationToForgejoRepository \
-            :neoforge-26.1:publishMavenJavaPublicationToForgejoRepository \
-            -Pmod_version=${{ steps.version.outputs.version }} \
-            --no-daemon
-
-      - name: Publish forge-1.20.1 to Forgejo Maven
-        if: github.ref_type == 'tag'
-        env:
-          FORGEJO_ACTOR: ${{ github.actor }}
-          FORGEJO_TOKEN: ${{ secrets.MAVEN_PUBLISH_TOKEN }}
-        run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          cd forge-1.20.1
-          ./gradlew publishMavenJavaPublicationToForgejoRepository \
             -Pmod_version=${{ steps.version.outputs.version }} \
             --no-daemon
 
@@ -285,7 +205,7 @@ jobs:
           mkdir -p flat
           find release-jars -name '*.jar' -exec mv -v {} flat/ \;
           ls -lh flat/
-          test "$(ls flat/*.jar | wc -l)" -eq 6 || { echo "::error::expected 6 jars, got $(ls flat/*.jar | wc -l)"; exit 1; }
+          test "$(ls flat/*.jar | wc -l)" -eq 2 || { echo "::error::expected 2 jars, got $(ls flat/*.jar | wc -l)"; exit 1; }
 
       - name: Build release body
         id: body
@@ -305,8 +225,7 @@ jobs:
           {
             echo "## Downloads"
             echo ""
-            echo "Pick the jar that matches your loader and Minecraft version. The same files are also on the"
-            echo "[Forgejo Maven](https://maven.tysontheember.dev/$GROUP_PATH/) (\`$(grep -oP '^mod_group_id=\K.*' gradle.properties):$MOD_ID-<loader>-<mc>:$VERSION\`)."
+            echo "Pick the jar that matches your loader and Minecraft version."
             echo ""
             echo "## Changelog"
             echo ""
@@ -402,12 +321,8 @@ jobs:
             --arg tag "${{ github.ref_name }}" \
             --arg changelog "$CHANGELOG" \
             --argjson platforms '[
-              "Forge 1.20.1",
-              "Fabric 1.20.1",
               "Fabric 1.21.1",
-              "NeoForge 1.21.1",
-              "Fabric 26.1",
-              "NeoForge 26.1"
+              "NeoForge 1.21.1"
             ]' \
             '{mod:$mod, version:$version, tag:$tag, changelog:$changelog, platforms:$platforms, ping:true}' \
             > payload.json

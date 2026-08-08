@@ -15,19 +15,8 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-rootProject.name = 'Multi-Version-Loader-Template'
+rootProject.name = 'Morph'
 
-include 'common-1.20.1'
 include 'common-1.21.1'
-include 'common-26.1'
-include 'fabric-1.20.1'
 include 'fabric-1.21.1'
-include 'fabric-26.1'
 include 'neoforge-1.21.1'
-include 'neoforge-26.1'
-
-// compatible and `includeBuild` can't bridge Gradle versions, so it lives as its own
-// Gradle 8.8 build. Two ways to access it:
-//   1. CLI from root — `./gradlew forge1201Build` / `forge1201RunClient` (delegates
-//   2. IDE — in IntelliJ's Gradle tool window, click `+` → Link Gradle Project →
-//      with full Tasks tree and run configs.
