@@ -4,9 +4,22 @@
   "package": "com.craisinlord.morph.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractHorseEntityInvokerMixin",
+    "EntityInvokerMixin",
+    "EntityMixin",
+    "LivingEntityInvokerMixin",
+    "LivingEntityMixin",
+    "IronGolemAccessor",
+    "LlamaEntityInvokerMixin",
+    "ModelPartAccessor",
+    "PlayerEntityMixin",
+    "PoseAccessor",
+    "WalkAnimationStateAccessor"
   ],
   "client": [
-    "client.TitleScreenMixin"
+    "ForgeIngameGuiMixin",
+    "ModelRendererMixin",
+    "PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

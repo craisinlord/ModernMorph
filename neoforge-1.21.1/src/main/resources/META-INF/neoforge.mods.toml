@@ -1,14 +1,24 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "${mod_license}"
+issueTrackerURL = "https://github.com/Keymasterkid/Morph-V2/issues"
 showAsResourcePack = false
 
 [[mods]]
 modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
-description = '''${mod_description}'''
+displayURL = "https://github.com/Keymasterkid/Morph-V2"
 authors = "${mod_authors}"
+credits = "Original Morph mod by iChun"
+description = '''${mod_description}'''
+
+[[mods]]
+modId = "ichunutil"
+version = "0.1.0"
+displayName = "iChunUtil"
+authors = "${mod_authors}"
+description = '''A library mod used by iChun's mods.'''
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

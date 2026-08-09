@@ -1,0 +1,79 @@
+package com.craisinlord.morph.client.gui.biomass.window;
+
+import net.minecraft.client.gui.GuiGraphics;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.Window;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.View;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.Element;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.ElementTextWrapper;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.ElementToggle;
+import com.craisinlord.morph.client.gui.biomass.WorkspaceMorph;
+import com.craisinlord.morph.client.gui.biomass.window.element.ElementBiomassBar;
+import com.craisinlord.morph.common.Morph;
+import net.minecraft.client.resources.language.I18n;
+
+import javax.annotation.Nonnull;
+
+public class WindowHeader extends Window<WorkspaceMorph>
+{
+    public WindowHeader(WorkspaceMorph parent)
+    {
+        super(parent);
+
+        disableBringToFront();
+        disableDockingEntirely();
+        disableDrag();
+        disableDragResize();
+        disableTitle();
+
+        setId("windowHeader");
+
+        setView(new ViewHeader(this));
+    }
+
+    public static class ViewHeader extends View<WindowHeader>
+    {
+        public ViewHeader(@Nonnull WindowHeader parent)
+        {
+            super(parent, "morph.gui.window.header");
+
+            int padding = 2;
+
+            //Render the biomass bar
+            ElementBiomassBar bar = new ElementBiomassBar(this);
+            bar.setSize(182, 5);
+            bar.constraints().right(this, Constraint.Property.Type.RIGHT, padding).top(this, Constraint.Property.Type.TOP, padding).bottom(this, Constraint.Property.Type.BOTTOM, padding);
+            elements.add(bar);
+
+            ElementTextWrapper text = new ElementTextWrapper(this);
+            text.setNoWrap().setId("text");
+            text.constraints().left(this, Constraint.Property.Type.LEFT, padding).top(this, Constraint.Property.Type.TOP, padding).bottom(this, Constraint.Property.Type.BOTTOM, padding).right(bar, Constraint.Property.Type.LEFT, padding);
+            elements.add(text);
+        }
+
+        @Override
+        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+        {
+            ElementTextWrapper text = getById("text");
+            String weightKg = WorkspaceMorph.FORMATTER.format(Morph.eventHandlerClient.morphData.biomass);
+            String weightLb = WorkspaceMorph.FORMATTER.format(Morph.eventHandlerClient.morphData.biomass * 2.20462D);
+            text.setText(weightKg + " kg");
+            text.setTooltip(I18n.get("morph.gui.text.weight.tooltip", weightKg, weightLb));
+            text.init();
+
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
+        }
+
+        public void deselectAllExcept(ElementToggle toggle)
+        {
+            for(Element<?> element : elements)
+            {
+                if(element instanceof ElementToggle)
+                {
+                    ElementToggle<?> elementToggle = (ElementToggle<?>)element;
+                    elementToggle.toggleState = elementToggle == toggle;
+                }
+            }
+        }
+    }
+}
