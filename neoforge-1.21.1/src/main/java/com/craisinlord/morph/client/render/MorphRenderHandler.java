@@ -30,15 +30,12 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import net.minecraft.world.level.GameType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
-@OnlyIn(Dist.CLIENT)
 public class MorphRenderHandler
 {
     private static VertexConsumer createNoOpVertexConsumer()

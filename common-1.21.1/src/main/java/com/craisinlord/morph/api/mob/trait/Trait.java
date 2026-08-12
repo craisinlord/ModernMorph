@@ -4,10 +4,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.fml.loading.FMLEnvironment;
+import com.craisinlord.morph.platform.PlatformHelper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -29,27 +26,18 @@ public abstract class Trait<T extends Trait> implements Comparable<T>
     //also used to set default values if not set in the JSON
     public void addHooks()
     {
-        if(this instanceof IEventBusRequired && hasEventMethods())
+        if(this instanceof IEventBusRequired)
         {
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(this);
+            PlatformHelper.getInstance().registerDynamicListener(this);
         }
     }
 
     public void removeHooks()
     {
-        if(this instanceof IEventBusRequired && hasEventMethods())
+        if(this instanceof IEventBusRequired)
         {
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(this);
+            PlatformHelper.getInstance().unregisterDynamicListener(this);
         }
-    }
-
-    private boolean hasEventMethods() {
-        for (java.lang.reflect.Method method : this.getClass().getMethods()) {
-            if (method.isAnnotationPresent(net.neoforged.bus.api.SubscribeEvent.class)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public abstract void tick(float strength); //Strength ranges 0 - 1F
@@ -116,14 +104,13 @@ public abstract class Trait<T extends Trait> implements Comparable<T>
             //we're after
             return 1;
         }
-        else if(FMLEnvironment.dist.isClient())
+        else if(PlatformHelper.getInstance().isClient())
         {
             return compareTranslatedName(o);
         }
         return type.compareTo(o.type);
     }
 
-    @OnlyIn(Dist.CLIENT)
     private int compareTranslatedName(T o)
     {
         return I18n.get(getTranslationKeyRoot() + ".name").compareTo(I18n.get(o.getTranslationKeyRoot() + ".name"));

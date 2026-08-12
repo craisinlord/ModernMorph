@@ -43,4 +43,27 @@ public class NeoForgePlatformHelper implements PlatformHelper {
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
     }
+
+    @Override
+    public void registerDynamicListener(Object listener) {
+        if (hasSubscribeEventMethods(listener)) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(listener);
+        }
+    }
+
+    @Override
+    public void unregisterDynamicListener(Object listener) {
+        if (hasSubscribeEventMethods(listener)) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+        }
+    }
+
+    private static boolean hasSubscribeEventMethods(Object listener) {
+        for (java.lang.reflect.Method method : listener.getClass().getMethods()) {
+            if (method.isAnnotationPresent(net.neoforged.bus.api.SubscribeEvent.class)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

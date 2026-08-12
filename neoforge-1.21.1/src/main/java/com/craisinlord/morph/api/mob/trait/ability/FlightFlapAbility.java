@@ -9,8 +9,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class FlightFlapAbility extends Ability<FlightFlapAbility>
 {
@@ -85,7 +83,6 @@ public class FlightFlapAbility extends Ability<FlightFlapAbility>
         player.fallDistance -= player.fallDistance * strength;
     }
 
-    @OnlyIn(Dist.CLIENT)
     private void clientTick(float strength, double velocityToAdd)
     {
         if(!keyHeld && net.minecraft.client.Minecraft.getInstance().options.keyJump.isDown()) //hit jump key

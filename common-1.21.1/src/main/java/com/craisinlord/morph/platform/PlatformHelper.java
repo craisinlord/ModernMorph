@@ -21,4 +21,8 @@ public interface PlatformHelper {
     String getModVersion();
 
     Path getConfigDir();
+
+    void registerDynamicListener(Object listener);
+
+    void unregisterDynamicListener(Object listener);
 }

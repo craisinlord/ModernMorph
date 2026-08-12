@@ -45,4 +45,12 @@ public class FabricPlatformHelper implements PlatformHelper {
     public Path getConfigDir() {
         return FabricLoader.getInstance().getConfigDir();
     }
+
+    @Override
+    public void registerDynamicListener(Object listener) {
+    }
+
+    @Override
+    public void unregisterDynamicListener(Object listener) {
+    }
 }

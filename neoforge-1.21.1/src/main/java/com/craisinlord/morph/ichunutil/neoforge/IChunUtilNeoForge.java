@@ -1,24 +1,20 @@
-package com.craisinlord.morph.ichunutil.common;
+package com.craisinlord.morph.ichunutil.neoforge;
 
+import com.craisinlord.morph.ichunutil.common.iChunUtil;
 import com.craisinlord.morph.ichunutil.common.core.EventHandlerServer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @net.neoforged.fml.common.Mod(iChunUtil.MOD_ID)
-public class iChunUtil
+public class IChunUtilNeoForge
 {
-    public static final String MOD_ID = "ichunutil";
-    public static final String MOD_NAME = "iChunUtil";
-    public static final Logger LOGGER = LogManager.getLogger();
     public static EventHandlerServer eventHandlerServer;
 
-    public iChunUtil(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
+    public IChunUtilNeoForge(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
     {
         com.craisinlord.morph.ichunutil.common.util.ObfHelper.detectDevEnvironment();
         com.craisinlord.morph.ichunutil.common.util.EventCalendar.checkDate();
 
         for (java.lang.reflect.Field f : modContainer.getClass().getDeclaredFields()) {
-            LOGGER.info("ModContainer field: {}", f.getName());
+            iChunUtil.LOGGER.info("ModContainer field: {}", f.getName());
         }
 
         bus.addListener(this::setup);

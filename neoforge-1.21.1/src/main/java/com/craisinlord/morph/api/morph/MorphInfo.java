@@ -14,8 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -330,13 +328,11 @@ public abstract class MorphInfo
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     public float getMorphSkinAlpha(float partialTick)
     {
         return Math.max(getMorphingSkinAlpha(partialTick), getAbilitySkinAlpha(partialTick));
     }
 
-    @OnlyIn(Dist.CLIENT)
     private float getMorphingSkinAlpha(float partialTick) //similar code in MorphRenderHelper.renderMorphInfo
     {
         float morphProgress = getMorphProgress(partialTick);
@@ -357,7 +353,6 @@ public abstract class MorphInfo
         return 0F;
     }
 
-    @OnlyIn(Dist.CLIENT)
     protected float getAbilitySkinAlpha(float partialTick)
     {
         return 0F;

@@ -3,7 +3,6 @@ package com.craisinlord.morph.ichunutil.client.gui.bns;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;

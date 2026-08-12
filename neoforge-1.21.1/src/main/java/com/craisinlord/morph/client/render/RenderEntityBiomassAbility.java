@@ -14,10 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.CameraType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class RenderEntityBiomassAbility extends EntityRenderer<EntityBiomassAbility>
 {
     public RenderEntityBiomassAbility(EntityRendererProvider.Context context)
