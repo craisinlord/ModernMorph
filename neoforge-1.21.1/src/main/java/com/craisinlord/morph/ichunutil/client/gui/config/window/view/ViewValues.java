@@ -122,7 +122,7 @@ public class ViewValues extends View<WindowValues>
         boolean handled = false;
         if(!props.guiElementOverride().isEmpty())
         {
-            BiFunction<WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised, ElementList.Item<?>, Boolean> valueWrapperLocalisedItemBiFunction = ConfigBase.GUI_ELEMENT_OVERRIDES.get(props.guiElementOverride());
+            BiFunction<Object, Object, Boolean> valueWrapperLocalisedItemBiFunction = ConfigBase.GUI_ELEMENT_OVERRIDES.get(props.guiElementOverride());
             if(valueWrapperLocalisedItemBiFunction != null && valueWrapperLocalisedItemBiFunction.apply(value, item))
             {
                 handled = true;

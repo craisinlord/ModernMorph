@@ -10,7 +10,6 @@ import com.craisinlord.morph.common.morph.MorphHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
@@ -159,8 +158,8 @@ public class ConfigServer extends ConfigBase
 
     @Nonnull
     @Override
-    public ModConfig.Type getConfigType()
+    public ConfigBase.ConfigType getConfigType()
     {
-        return ModConfig.Type.SERVER;
+        return ConfigBase.ConfigType.SERVER;
     }
 }

@@ -4,14 +4,13 @@ import com.craisinlord.morph.client.render.InteractionHandHandler;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.WindowPopup;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.*;
+import com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs;
 import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
 import com.craisinlord.morph.ichunutil.common.config.annotations.CategoryDivider;
 import com.craisinlord.morph.ichunutil.common.config.annotations.Prop;
 import com.craisinlord.morph.common.Morph;
 import com.craisinlord.morph.common.resource.ResourceHandler;
 import net.minecraft.client.resources.language.I18n;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.config.ModConfig;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
@@ -51,13 +50,15 @@ public class ConfigClient extends ConfigBase
 
     public ConfigClient()
     {
-        super(ModLoadingContext.get().getActiveContainer().getModId() + "-client.toml");
+        super(Morph.MOD_ID + "-client.toml");
     }
 
     @Override
     public <T extends ConfigBase> T init()
     {
-        GUI_ELEMENT_OVERRIDES.put("Morph:reloadResources", (value, itemOri) -> {
+        GUI_ELEMENT_OVERRIDES.put("Morph:reloadResources", (valueObj, itemOriObj) -> {
+            WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised value = (WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised) valueObj;
+            ElementList.Item<?> itemOri = (ElementList.Item<?>) itemOriObj;
 
             ElementList.Item<?> item = itemOri.parentFragment.addItem(value).setBorderSize(0);
             item.setSelectionHandler(itemObj -> {
@@ -140,8 +141,8 @@ public class ConfigClient extends ConfigBase
 
     @Nonnull
     @Override
-    public ModConfig.Type getConfigType()
+    public ConfigBase.ConfigType getConfigType()
     {
-        return ModConfig.Type.CLIENT;
+        return ConfigBase.ConfigType.CLIENT;
     }
 }

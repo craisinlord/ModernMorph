@@ -6,6 +6,7 @@ import com.craisinlord.morph.ichunutil.client.gui.bns.Theme;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.WindowPopup;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.*;
+import com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs;
 import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
 import com.craisinlord.morph.ichunutil.common.config.annotations.CategoryDivider;
 import com.craisinlord.morph.ichunutil.common.config.annotations.Prop;
@@ -13,7 +14,6 @@ import com.craisinlord.morph.ichunutil.common.head.HeadHandler;
 import com.craisinlord.morph.ichunutil.common.iChunUtil;
 import com.craisinlord.morph.ichunutil.common.util.IOUtil;
 import net.minecraft.client.resources.language.I18n;
-import net.neoforged.fml.config.ModConfig;
 
 import javax.annotation.Nonnull;
 import java.io.File;
@@ -64,7 +64,9 @@ public class ConfigClient extends ConfigBase
     public <T extends ConfigBase> T init()
     {
         super.init();
-        GUI_ELEMENT_OVERRIDES.put("iChunUtil:guiDefaultTheme", (value, item) -> {
+        GUI_ELEMENT_OVERRIDES.put("iChunUtil:guiDefaultTheme", (valueObj, itemObj) -> {
+            WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised value = (WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised) valueObj;
+            ElementList.Item<?> item = (ElementList.Item<?>) itemObj;
 
             Field field = value.value.field;
             field.setAccessible(true);
@@ -128,7 +130,9 @@ public class ConfigClient extends ConfigBase
 
             return true;
         });
-        GUI_ELEMENT_OVERRIDES.put("iChunUtil:reloadHeadsButton", (value, itemOri) -> {
+        GUI_ELEMENT_OVERRIDES.put("iChunUtil:reloadHeadsButton", (valueObj, itemOriObj) -> {
+            WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised value = (WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised) valueObj;
+            ElementList.Item<?> itemOri = (ElementList.Item<?>) itemOriObj;
 
             ElementList.Item<?> item = itemOri.parentFragment.addItem(value).setBorderSize(0);
             item.setSelectionHandler(itemObj -> {
@@ -253,8 +257,8 @@ public class ConfigClient extends ConfigBase
 
     @Nonnull
     @Override
-    public ModConfig.Type getConfigType()
+    public ConfigBase.ConfigType getConfigType()
     {
-        return ModConfig.Type.CLIENT;
+        return ConfigBase.ConfigType.CLIENT;
     }
 }

@@ -9,7 +9,7 @@ import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.Elemen
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.ElementTextWrapper;
 import com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs;
 import com.craisinlord.morph.ichunutil.client.gui.config.window.WindowConfigs;
-import net.neoforged.fml.config.ModConfig;
+import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
 
 import javax.annotation.Nonnull;
 import java.util.Map;
@@ -85,7 +85,7 @@ public class ViewConfigs extends View<WindowConfigs>
         elements.add(list);
     }
 
-    public int getColorForType(ModConfig.Type type)
+    public int getColorForType(ConfigBase.ConfigType type)
     {
         switch(type)
         {
