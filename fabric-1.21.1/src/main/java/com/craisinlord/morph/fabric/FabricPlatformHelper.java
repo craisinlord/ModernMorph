@@ -3,11 +3,15 @@ package com.craisinlord.morph.fabric;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import com.craisinlord.morph.Constants;
+import com.craisinlord.morph.platform.NetworkTransport;
 import com.craisinlord.morph.platform.PlatformHelper;
 
 import java.nio.file.Path;
 
 public class FabricPlatformHelper implements PlatformHelper {
+
+    private static final NetworkTransport NETWORK_TRANSPORT = new FabricNetworkTransport();
+
     @Override
     public String getPlatformName() {
         return "Fabric";
@@ -52,5 +56,10 @@ public class FabricPlatformHelper implements PlatformHelper {
 
     @Override
     public void unregisterDynamicListener(Object listener) {
+    }
+
+    @Override
+    public NetworkTransport getNetworkTransport() {
+        return NETWORK_TRANSPORT;
     }
 }

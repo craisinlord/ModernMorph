@@ -1,7 +1,7 @@
 package com.craisinlord.morph.ichunutil.common.network;
 
+import com.craisinlord.morph.platform.PacketContext;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.fml.LogicalSide;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -49,7 +49,9 @@ public abstract class PacketDataFragment extends AbstractPacket
         buffer.readBytes(data);
     }
 
-    public byte[] process(LogicalSide side) //returns null if not complete, data if complete.
+    public enum Side { CLIENT, SERVER }
+
+    public byte[] process(Side side) //returns null if not complete, data if complete.
     {
         HashMap<String, byte[][]> sidedFiles = SIDED_PARTIAL_DATA.computeIfAbsent(side, v -> new HashMap<>());
         byte[][] packets = sidedFiles.computeIfAbsent(fileName, v -> new byte[packetTotal][]);
@@ -88,13 +90,11 @@ public abstract class PacketDataFragment extends AbstractPacket
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(PacketContext context)
     {
-        // flow().isServerbound() means the packet arrived at the server
-        LogicalSide side = context.flow().isServerbound() ? LogicalSide.SERVER : LogicalSide.CLIENT;
+        Side side = context.isServerbound() ? Side.SERVER : Side.CLIENT;
         context.enqueueWork(() -> process(side));
     }
 
-
-    public static final EnumMap<LogicalSide, HashMap<String, byte[][]>> SIDED_PARTIAL_DATA = new EnumMap<>(LogicalSide.class);
+    public static final EnumMap<Side, HashMap<String, byte[][]>> SIDED_PARTIAL_DATA = new EnumMap<>(Side.class);
 }

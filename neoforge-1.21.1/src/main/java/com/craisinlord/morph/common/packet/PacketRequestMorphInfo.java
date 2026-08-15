@@ -33,7 +33,7 @@ public class PacketRequestMorphInfo extends AbstractPacket
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(com.craisinlord.morph.platform.PacketContext context)
     {
         context.enqueueWork(() -> {
             net.minecraft.server.level.ServerPlayer sender = (net.minecraft.server.level.ServerPlayer) context.player();

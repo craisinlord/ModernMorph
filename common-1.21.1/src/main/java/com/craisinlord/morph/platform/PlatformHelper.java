@@ -25,4 +25,6 @@ public interface PlatformHelper {
     void registerDynamicListener(Object listener);
 
     void unregisterDynamicListener(Object listener);
+
+    NetworkTransport getNetworkTransport();
 }

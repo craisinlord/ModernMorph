@@ -4,11 +4,15 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import com.craisinlord.morph.Constants;
+import com.craisinlord.morph.platform.NetworkTransport;
 import com.craisinlord.morph.platform.PlatformHelper;
 
 import java.nio.file.Path;
 
 public class NeoForgePlatformHelper implements PlatformHelper {
+
+    private static final NetworkTransport NETWORK_TRANSPORT = new NeoForgeNetworkTransport();
+
     @Override
     public String getPlatformName() {
         return "NeoForge";
@@ -56,6 +60,11 @@ public class NeoForgePlatformHelper implements PlatformHelper {
         if (hasSubscribeEventMethods(listener)) {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
         }
+    }
+
+    @Override
+    public NetworkTransport getNetworkTransport() {
+        return NETWORK_TRANSPORT;
     }
 
     private static boolean hasSubscribeEventMethods(Object listener) {

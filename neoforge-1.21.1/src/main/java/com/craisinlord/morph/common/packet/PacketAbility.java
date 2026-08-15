@@ -8,7 +8,7 @@ import com.craisinlord.morph.api.mob.trait.ability.Ability;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.craisinlord.morph.platform.PacketContext;
 
 public class PacketAbility extends AbstractPacket
 {
@@ -34,7 +34,7 @@ public class PacketAbility extends AbstractPacket
     }
 
     @Override
-    public void process(IPayloadContext context)
+    public void process(PacketContext context)
     {
         context.enqueueWork(() -> {
             if(context.player() instanceof ServerPlayer)

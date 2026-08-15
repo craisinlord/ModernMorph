@@ -101,6 +101,8 @@ public class Morph
 
     public Morph(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
     {
+        com.craisinlord.morph.neoforge.NeoForgeNetworkTransport.setModEventBus(bus);
+
         if(!ResourceHandler.setupEnv())
         {
             LOGGER.fatal("Error initialising Morph Resource Handler! Terminating init.");
@@ -134,7 +136,7 @@ public class Morph
                 PacketOpenGenerator.class,
                 PacketAbility.class
         );
-        channel.registerWithBus(bus);
+        channel.register();
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             configClient = new ConfigClient().init();

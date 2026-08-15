@@ -39,11 +39,11 @@ public class PacketAcquisition extends AbstractPacket
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(com.craisinlord.morph.platform.PacketContext context)
     {
         if(isMorphAcquisition && (Morph.configClient.acquisitionPlayAnimation == 1 || Morph.configClient.acquisitionPlayAnimation == 3)|| !isMorphAcquisition && Morph.configClient.acquisitionPlayAnimation >= 2)
         {
-            if (context.flow().isClientbound()) {
+            if (context.isClientbound()) {
                 context.enqueueWork(() -> com.craisinlord.morph.client.network.ClientPayloadHandler.handlePacketAcquisition(this, context));
             }
         }

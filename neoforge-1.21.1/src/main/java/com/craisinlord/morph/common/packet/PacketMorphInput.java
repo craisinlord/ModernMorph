@@ -44,7 +44,7 @@ public class PacketMorphInput extends AbstractPacket
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(com.craisinlord.morph.platform.PacketContext context)
     {
         context.enqueueWork(() -> {
             PlayerMorphData morphData = MorphHandler.INSTANCE.getPlayerMorphData(context.player());

@@ -153,7 +153,7 @@ public abstract class ConfigBase
         }
         else if(clz == String.class)
         {
-            String loaded = config.contains(path) ? String.valueOf(config.get(path)) : (String)defaultValue;
+            String loaded = config.contains(path) ? String.valueOf((Object)config.get(path)) : (String)defaultValue;
             if(!(props.values().length == 1 && props.values()[0].isEmpty()) && !Arrays.asList(props.values()).contains(loaded))
             {
                 loaded = (String)defaultValue;
@@ -169,7 +169,7 @@ public abstract class ConfigBase
             Enum<?> defaultEnum = (Enum<?>)defaultValue;
             if(config.contains(path))
             {
-                value = parseEnum(clz, String.valueOf(config.get(path)), defaultEnum);
+                value = parseEnum(clz, String.valueOf((Object)config.get(path)), defaultEnum);
             }
             else
             {

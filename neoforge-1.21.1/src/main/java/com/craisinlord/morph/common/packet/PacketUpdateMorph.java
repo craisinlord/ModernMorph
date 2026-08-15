@@ -30,9 +30,9 @@ public class PacketUpdateMorph extends AbstractPacket //Only used for the full l
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(com.craisinlord.morph.platform.PacketContext context)
     {
-        if (context.flow().isClientbound()) {
+        if (context.isClientbound()) {
             context.enqueueWork(() -> com.craisinlord.morph.client.network.ClientPayloadHandler.handlePacketUpdateMorph(this, context));
         }
     }

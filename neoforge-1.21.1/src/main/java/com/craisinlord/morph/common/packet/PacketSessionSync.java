@@ -43,7 +43,7 @@ public class PacketSessionSync extends AbstractPacket
     }
 
     @Override
-    public void process(net.neoforged.neoforge.network.handling.IPayloadContext context)
+    public void process(com.craisinlord.morph.platform.PacketContext context)
     {
         context.enqueueWork(() -> {
             BiomassUpgradeHandler.BIOMASS_UPGRADES.clear();

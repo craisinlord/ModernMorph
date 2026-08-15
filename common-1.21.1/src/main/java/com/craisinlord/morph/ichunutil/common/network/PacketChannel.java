@@ -1,5 +1,6 @@
 package com.craisinlord.morph.ichunutil.common.network;
 
+import com.craisinlord.morph.platform.PlatformHelper;
 import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
 import com.craisinlord.morph.ichunutil.common.iChunUtil;
 import net.minecraft.network.FriendlyByteBuf;
@@ -7,18 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import java.util.function.Consumer;
-
-/**
- * Internally uses a single PacketHolder payload that dispatches to AbstractPacket subclasses.
- */
 public class PacketChannel
 {
     private final ResourceLocation channelId;
@@ -38,60 +28,42 @@ public class PacketChannel
         idToClz = packetTypes;
     }
 
-    /**
-     * Call this inside your mod's {@link RegisterPayloadHandlersEvent} handler,
-     * or call {@link #registerWithBus(IEventBus)} to do it automatically.
-     */
-    public void register(PayloadRegistrar registrar)
+    public ResourceLocation getChannelId()
     {
-        registrar.playBidirectional(
-                PacketHolderPayload.type(channelId),
-                PacketHolderPayload.codec(this),
-                (payload, context) -> payload.inner().process(context)
-        );
+        return channelId;
     }
 
-    /** Convenience: auto-register on the given mod event bus. */
-    public void registerWithBus(IEventBus bus)
+    public void register()
     {
-        bus.addListener((RegisterPayloadHandlersEvent event) -> {
-            PayloadRegistrar registrar = event.registrar(channelId.getNamespace());
-            register(registrar);
-        });
+        PlatformHelper.getInstance().getNetworkTransport().registerChannel(this);
     }
 
     public void sendToServer(AbstractPacket packet)
     {
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new PacketHolderPayload(channelId, packet));
+        PlatformHelper.getInstance().getNetworkTransport().sendToServer(this, packet);
     }
 
     public void sendTo(AbstractPacket packet, ServerPlayer player)
     {
-        PacketDistributor.sendToPlayer(player, new PacketHolderPayload(channelId, packet));
+        PlatformHelper.getInstance().getNetworkTransport().sendToPlayer(this, packet, player);
     }
 
     public void sendToPlayersTrackingEntityAndSelf(AbstractPacket packet, net.minecraft.world.entity.Entity entity)
     {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new PacketHolderPayload(channelId, packet));
+        PlatformHelper.getInstance().getNetworkTransport().sendToTracking(this, packet, entity);
     }
 
     public void sendToAll(AbstractPacket packet)
     {
-        PacketDistributor.sendToAllPlayers(new PacketHolderPayload(channelId, packet));
+        PlatformHelper.getInstance().getNetworkTransport().sendToAll(this, packet);
     }
 
     public void sendToAllExcept(AbstractPacket packet, ServerPlayer except)
     {
-        if (ServerLifecycleHooks.getCurrentServer() != null)
-        {
-            for (ServerPlayer sp : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers())
-            {
-                if (sp != except) PacketDistributor.sendToPlayer(sp, new PacketHolderPayload(channelId, packet));
-            }
-        }
+        PlatformHelper.getInstance().getNetworkTransport().sendToAllExcept(this, packet, except);
     }
 
-    AbstractPacket decode(FriendlyByteBuf buf)
+    public AbstractPacket decode(FriendlyByteBuf buf)
     {
         byte id = buf.readByte();
         if (id < 0 || id >= idToClz.length) throw new IllegalStateException("Unknown packet id: " + id);
@@ -108,15 +80,13 @@ public class PacketChannel
         }
     }
 
-    void encode(AbstractPacket packet, FriendlyByteBuf buf)
+    public void encode(AbstractPacket packet, FriendlyByteBuf buf)
     {
         buf.writeByte(clzToId.getByte(packet.getClass()));
         packet.writeTo(buf);
     }
 
-    // ---- inner payload record ----
-
-    record PacketHolderPayload(ResourceLocation channelId, AbstractPacket inner) implements CustomPacketPayload
+    public record PacketHolderPayload(ResourceLocation channelId, AbstractPacket inner) implements CustomPacketPayload
     {
         @Override
         public CustomPacketPayload.Type<PacketHolderPayload> type()
@@ -124,12 +94,12 @@ public class PacketChannel
             return type(channelId);
         }
 
-        static CustomPacketPayload.Type<PacketHolderPayload> type(ResourceLocation id)
+        public static CustomPacketPayload.Type<PacketHolderPayload> type(ResourceLocation id)
         {
             return new CustomPacketPayload.Type<>(id);
         }
 
-        static StreamCodec<FriendlyByteBuf, PacketHolderPayload> codec(PacketChannel channel)
+        public static StreamCodec<FriendlyByteBuf, PacketHolderPayload> codec(PacketChannel channel)
         {
             return StreamCodec.of(
                     (buf, holder) -> channel.encode(holder.inner(), buf),
