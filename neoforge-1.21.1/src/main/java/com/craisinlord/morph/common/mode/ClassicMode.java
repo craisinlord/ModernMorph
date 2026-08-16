@@ -63,7 +63,7 @@ public class ClassicMode implements MorphMode
     @Override
     public boolean canAcquireMorph(Player player, LivingEntity living, @Nullable MorphVariant variant) //variant should be the MorphVariant of the EntityLiving we're trying to acquire
     {
-        if(variant == null || net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphEvent.CanAcquire(player, variant)).isCanceled() || !MorphHandler.INSTANCE.isPlayerAllowed(player, Morph.configServer.morphFilterType, Morph.configServer.morphFilterNames))
+        if(variant == null || MorphEvent.CanAcquire.post(player, variant).isCanceled() || !MorphHandler.INSTANCE.isPlayerAllowed(player, Morph.configServer.morphFilterType, Morph.configServer.morphFilterNames))
         {
             return false;
         }

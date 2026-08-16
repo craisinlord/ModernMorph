@@ -100,7 +100,7 @@ public class DefaultMode implements MorphMode
     @Override
     public boolean canAcquireMorph(Player player, LivingEntity living, @Nullable MorphVariant variant)
     {
-        if(variant == null || net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphEvent.CanAcquire(player, variant)).isCanceled() || !MorphHandler.INSTANCE.isPlayerAllowed(player, Morph.configServer.morphFilterType, Morph.configServer.morphFilterNames))
+        if(variant == null || MorphEvent.CanAcquire.post(player, variant).isCanceled() || !MorphHandler.INSTANCE.isPlayerAllowed(player, Morph.configServer.morphFilterType, Morph.configServer.morphFilterNames))
         {
             return false;
         }

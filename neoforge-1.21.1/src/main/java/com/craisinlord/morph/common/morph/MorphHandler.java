@@ -375,7 +375,7 @@ public final class MorphHandler implements IApi
                 }
             }
 
-            if(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphEvent.Acquire(player, variant)).isCanceled()) return false;
+            if(MorphEvent.Acquire.post(player, variant).isCanceled()) return false;
 
             MorphVariant parentVariant = playerMorphData.addVariant(variant);
 
@@ -393,7 +393,7 @@ public final class MorphHandler implements IApi
     {
         MorphInfo info = MorphHandler.INSTANCE.getMorphInfo(player);
 
-        if(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphEvent.Morph(player, variant)).isCanceled()) return false;
+        if(MorphEvent.Morph.post(player, variant).isCanceled()) return false;
 
         info.setNextState(new MorphState(variant, player), Math.max(1, currentMode.getMorphingDuration(player)));
 

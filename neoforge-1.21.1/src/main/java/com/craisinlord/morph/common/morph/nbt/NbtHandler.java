@@ -71,7 +71,7 @@ public class NbtHandler
 
         setupInterfaceModifiers();
 
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphLoadResourceEvent(MorphLoadResourceEvent.Type.NBT));
+        MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.NBT);
     }
 
     private static boolean readNbtJson(String json) throws ClassNotFoundException, JsonSyntaxException, IllegalStateException

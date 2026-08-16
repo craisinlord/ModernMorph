@@ -72,6 +72,6 @@ public class BiomassUpgradeHandler
 
         Morph.LOGGER.info("Loaded {} Biomass Upgrade(s)", BIOMASS_UPGRADES.size());
 
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphLoadResourceEvent(MorphLoadResourceEvent.Type.BIOMASS));
+        MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.BIOMASS);
     }
 }

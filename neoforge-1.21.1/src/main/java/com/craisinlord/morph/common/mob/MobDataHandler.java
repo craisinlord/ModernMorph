@@ -68,7 +68,7 @@ public class MobDataHandler
 
         readdModMobData();
 
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphLoadResourceEvent(MorphLoadResourceEvent.Type.MOB));
+        MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.MOB);
     }
 
     private static boolean readMobDataJson(String json) throws JsonSyntaxException, IllegalStateException

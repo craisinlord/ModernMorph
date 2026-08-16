@@ -391,6 +391,6 @@ public final class HandHandler
 
         Morph.LOGGER.info("Loaded {} Hand Info(s)", MODEL_HAND_INFO.size());
 
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new MorphLoadResourceEvent(MorphLoadResourceEvent.Type.InteractionHand));
+        MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.InteractionHand);
     }
 }
