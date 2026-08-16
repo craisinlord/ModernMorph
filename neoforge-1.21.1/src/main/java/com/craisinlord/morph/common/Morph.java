@@ -77,26 +77,6 @@ public class Morph
     public static EventHandlerClient eventHandlerClient;
     public static EventHandlerServer eventHandlerServer;
 
-    public static final net.neoforged.neoforge.registries.DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENT_TYPES = net.neoforged.neoforge.registries.DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ATTACHMENT_TYPES, "morph");
-    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<com.craisinlord.morph.api.morph.MorphInfo>> MORPH_INFO = ATTACHMENT_TYPES.register("morph_info", () -> net.neoforged.neoforge.attachment.AttachmentType.builder(holder -> {
-        if (holder instanceof Player player) {
-            return (com.craisinlord.morph.api.morph.MorphInfo) new com.craisinlord.morph.common.morph.MorphInfoImpl(player);
-        }
-        return null;
-    }).serialize(new IAttachmentSerializer<CompoundTag, com.craisinlord.morph.api.morph.MorphInfo>() {
-        @Override
-        public com.craisinlord.morph.api.morph.MorphInfo read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
-            com.craisinlord.morph.api.morph.MorphInfo info = new com.craisinlord.morph.common.morph.MorphInfoImpl((Player) holder);
-            info.read(tag);
-            return info;
-        }
-
-        @Override
-        public CompoundTag write(com.craisinlord.morph.api.morph.MorphInfo info, HolderLookup.Provider provider) {
-            return info.write(new CompoundTag());
-        }
-    }).copyOnDeath().build());
-
     public static PacketChannel channel;
 
     public Morph(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
@@ -112,7 +92,7 @@ public class Morph
         configServer = new ConfigServer().init();
 
         Sounds.REGISTRY.register(bus);
-        ATTACHMENT_TYPES.register(bus);
+        com.craisinlord.morph.neoforge.MorphAttachments.ATTACHMENT_TYPES.register(bus);
 
         bus.addListener(this::onCommonSetup);
         bus.addListener(this::processIMC);

@@ -27,9 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -40,9 +37,7 @@ public class MorphInfoImpl extends MorphInfo
 
     private final Random rand = new Random();
 
-    @OnlyIn(Dist.CLIENT)
     public MorphRenderHandler.MorphTransitionState transitionState;
-    @OnlyIn(Dist.CLIENT)
     public EntityBiomassAbility entityBiomassAbility;
 
     public MorphInfoImpl(Player player)
@@ -339,7 +334,6 @@ public class MorphInfoImpl extends MorphInfo
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     private void endMorphOnClient()
     {
         if(transitionState != null)
@@ -348,7 +342,6 @@ public class MorphInfoImpl extends MorphInfo
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     protected float getAbilitySkinAlpha(float partialTick)
     {

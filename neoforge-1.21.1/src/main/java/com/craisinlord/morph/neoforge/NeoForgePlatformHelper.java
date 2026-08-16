@@ -67,6 +67,26 @@ public class NeoForgePlatformHelper implements PlatformHelper {
         return NETWORK_TRANSPORT;
     }
 
+    @Override
+    public net.minecraft.server.level.ServerPlayer createFakePlayer(net.minecraft.server.level.ServerLevel level, com.mojang.authlib.GameProfile profile) {
+        return new net.neoforged.neoforge.common.util.FakePlayer(level, profile);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getPersistentData(net.minecraft.world.entity.Entity entity) {
+        return entity.getPersistentData();
+    }
+
+    @Override
+    public com.craisinlord.morph.api.morph.MorphInfo getMorphInfo(net.minecraft.world.entity.player.Player player) {
+        return player.getData(MorphAttachments.MORPH_INFO);
+    }
+
+    @Override
+    public void setDropCapture(net.minecraft.world.entity.LivingEntity entity, java.util.Collection<net.minecraft.world.entity.item.ItemEntity> dropCapture) {
+        entity.captureDrops(dropCapture);
+    }
+
     private static boolean hasSubscribeEventMethods(Object listener) {
         for (java.lang.reflect.Method method : listener.getClass().getMethods()) {
             if (method.isAnnotationPresent(net.neoforged.bus.api.SubscribeEvent.class)) {

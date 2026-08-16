@@ -23,11 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import com.craisinlord.morph.platform.PlatformHelper;
 
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.apache.commons.lang3.RandomStringUtils;
 
 import javax.annotation.Nonnull;
@@ -384,11 +381,11 @@ public class MorphVariant implements Comparable<MorphVariant>
             {
                 if(value.equals(EntityType.PLAYER))
                 {
-                    entInstance = world.isClientSide ? createPlayer(world, thisVariant.playerUUID) : new FakePlayer((ServerLevel)world, MorphApi.getApiImpl().getGameProfile(thisVariant.playerUUID, null));
+                    entInstance = world.isClientSide ? createPlayer(world, thisVariant.playerUUID) : PlatformHelper.getInstance().createFakePlayer((ServerLevel)world, MorphApi.getApiImpl().getGameProfile(thisVariant.playerUUID, null));
 
                     if(player != null)
                     {
-                        entInstance.getPersistentData().merge(player.getPersistentData());
+                        PlatformHelper.getInstance().getPersistentData(entInstance).merge(PlatformHelper.getInstance().getPersistentData(player));
                     }
 
                     //DO NOT Use NBT modifiers, they will strip everything anyway. We're copying the tags out for appearance. (I hope this doesn't bite me in the behind)
@@ -400,7 +397,7 @@ public class MorphVariant implements Comparable<MorphVariant>
 
                     for(BiConsumer<LivingEntity, CompoundTag> consumer : MorphApi.getApiImpl().getVariantNbtTagReaders())
                     {
-                        consumer.accept(entInstance, entInstance.getPersistentData());
+                        consumer.accept(entInstance, PlatformHelper.getInstance().getPersistentData(entInstance));
                     }
                 }
                 else
@@ -438,13 +435,12 @@ public class MorphVariant implements Comparable<MorphVariant>
 
         if(player != null)
         {
-            entInstance.getPersistentData().putUUID(NBT_PLAYER_ID, player.getGameProfile().getId());
+            PlatformHelper.getInstance().getPersistentData(entInstance).putUUID(NBT_PLAYER_ID, player.getGameProfile().getId());
         }
 
         return entInstance;
     }
 
-    @OnlyIn(Dist.CLIENT)
     private Player createPlayer(Level world, UUID uuid)
     {
         Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -600,7 +596,7 @@ public class MorphVariant implements Comparable<MorphVariant>
         {
             if(otherType != null)
             {
-                if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                if(PlatformHelper.getInstance().isClient())
                 {
                     return I18n.get(type.getDescriptionId()).compareTo(I18n.get(otherType.getDescriptionId()));
                 }

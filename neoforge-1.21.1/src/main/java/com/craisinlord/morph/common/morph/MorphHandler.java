@@ -237,7 +237,7 @@ public final class MorphHandler implements IApi
     @Nonnull
     public MorphInfo getMorphInfo(Player player)
     {
-        return player.getData(com.craisinlord.morph.common.Morph.MORPH_INFO);
+        return com.craisinlord.morph.platform.PlatformHelper.getInstance().getMorphInfo(player);
     }
 
     @Override

@@ -6,20 +6,14 @@
   "mixins": [
     "AbstractHorseEntityInvokerMixin",
     "EntityInvokerMixin",
-    "EntityMixin",
     "LivingEntityInvokerMixin",
-    "LivingEntityMixin",
     "IronGolemAccessor",
     "LlamaEntityInvokerMixin",
     "ModelPartAccessor",
-    "PlayerEntityMixin",
     "PoseAccessor",
     "WalkAnimationStateAccessor"
   ],
   "client": [
-    "ForgeIngameGuiMixin",
-    "ModelRendererMixin",
-    "PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

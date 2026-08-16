@@ -62,4 +62,24 @@ public class FabricPlatformHelper implements PlatformHelper {
     public NetworkTransport getNetworkTransport() {
         return NETWORK_TRANSPORT;
     }
+
+    @Override
+    public net.minecraft.server.level.ServerPlayer createFakePlayer(net.minecraft.server.level.ServerLevel level, com.mojang.authlib.GameProfile profile) {
+        return new FabricFakePlayer(level, profile);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getPersistentData(net.minecraft.world.entity.Entity entity) {
+        return ((PersistentDataHolder) entity).morph$getPersistentData();
+    }
+
+    @Override
+    public void setDropCapture(net.minecraft.world.entity.LivingEntity entity, java.util.Collection<net.minecraft.world.entity.item.ItemEntity> dropCapture) {
+        ((PersistentDataHolder) entity).morph$setDropCapture(dropCapture);
+    }
+
+    @Override
+    public com.craisinlord.morph.api.morph.MorphInfo getMorphInfo(net.minecraft.world.entity.player.Player player) {
+        throw new UnsupportedOperationException("MorphInfo storage isn't wired up on Fabric yet - MorphInfoImpl needs to move to common first (Phase 6/7 of the migration)");
+    }
 }

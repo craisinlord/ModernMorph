@@ -58,7 +58,7 @@ public class MorphState implements Comparable<MorphState>
     public void tick(Player player, boolean resetInventory)
     {
         LivingEntity livingInstance = getEntityInstance(player.level(), player);
-        livingInstance.captureDrops(entInstanceDropCapture);
+        com.craisinlord.morph.platform.PlatformHelper.getInstance().setDropCapture(livingInstance, entInstanceDropCapture);
         entInstanceDropCapture.clear();
 
         syncInventory(livingInstance, player, true);

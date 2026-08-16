@@ -5,9 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "morph.mixins.refmap.json",
   "mixins": [
+    "FabricEntityPersistentDataMixin"
   ],
   "client": [
-    "client.TitleScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
