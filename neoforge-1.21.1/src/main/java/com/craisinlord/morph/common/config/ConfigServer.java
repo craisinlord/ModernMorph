@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.config;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
 import com.craisinlord.morph.ichunutil.common.config.annotations.CategoryDivider;
 import com.craisinlord.morph.ichunutil.common.config.annotations.Prop;
@@ -118,7 +120,7 @@ public class ConfigServer extends ConfigBase
             List<String> split = MorphHandler.ON_SEMI_COLON.splitToList(supportedAttribute);
             if(split.size() < 2)
             {
-                Morph.LOGGER.error("Error parsing supported attribute config: {}", supportedAttribute);
+                Constants.LOGGER.error("Error parsing supported attribute config: {}", supportedAttribute);
                 continue;
             }
 
@@ -134,7 +136,7 @@ public class ConfigServer extends ConfigBase
                 }
                 catch(NumberFormatException e)
                 {
-                    Morph.LOGGER.error("Error parsing supported attribute config, invalid cap: {}", supportedAttribute);
+                    Constants.LOGGER.error("Error parsing supported attribute config, invalid cap: {}", supportedAttribute);
                 }
             }
 
@@ -146,14 +148,14 @@ public class ConfigServer extends ConfigBase
     @Override
     public String getModId()
     {
-        return Morph.MOD_ID;
+        return Constants.MOD_ID;
     }
 
     @Nonnull
     @Override
     public String getConfigName()
     {
-        return Morph.MOD_NAME;
+        return Constants.MOD_NAME;
     }
 
     @Nonnull

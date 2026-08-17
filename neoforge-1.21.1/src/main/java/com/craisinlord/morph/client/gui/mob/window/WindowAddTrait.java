@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.gui.mob.window;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.ichunutil.client.gui.bns.Theme;
 import com.craisinlord.morph.ichunutil.client.gui.bns.Workspace;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.Window;
@@ -98,7 +100,7 @@ public class WindowAddTrait extends Window<Workspace>
                 }
                 catch(InstantiationException | IllegalAccessException e)
                 {
-                    Morph.LOGGER.error("Error creating trait instance!", e);
+                    Constants.LOGGER.error("Error creating trait instance!", e);
                 }
             });
             clzList.forEach((k, v) -> {

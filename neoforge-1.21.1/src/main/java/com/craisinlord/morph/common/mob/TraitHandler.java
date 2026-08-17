@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.mob;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.*;
 import com.craisinlord.morph.api.mob.trait.*;
 import com.craisinlord.morph.api.mob.trait.ability.*;
@@ -55,7 +57,7 @@ public class TraitHandler
     {
         if(TRAITS.containsKey(type))
         {
-            Morph.LOGGER.warn("We already have another Trait of type {} with class {}. This is a mod-level override so we shall acknowledge it. Overriding with class {}", type, TRAITS.get(type).getName(), clz.getName());
+            Constants.LOGGER.warn("We already have another Trait of type {} with class {}. This is a mod-level override so we shall acknowledge it. Overriding with class {}", type, TRAITS.get(type).getName(), clz.getName());
         }
 
         TRAITS.put(type, clz);
@@ -82,12 +84,12 @@ public class TraitHandler
                 }
                 else
                 {
-                    Morph.LOGGER.error("Invalid trait: " + jsonObject.toString());
+                    Constants.LOGGER.error("Invalid trait: " + jsonObject.toString());
                 }
             }
             else
             {
-                Morph.LOGGER.error("Unknown trait type: " + type);
+                Constants.LOGGER.error("Unknown trait type: " + type);
             }
             return null;
         }

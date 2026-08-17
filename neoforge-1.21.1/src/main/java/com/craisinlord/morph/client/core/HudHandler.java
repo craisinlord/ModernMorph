@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.core;
 
+import com.craisinlord.morph.Constants;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.craisinlord.morph.ichunutil.client.gui.mouse.MouseHelper;
@@ -1019,7 +1021,7 @@ public class HudHandler {
 
                     mc.getTextureManager().register(barAbstractTexture.getResourceLocation(), barAbstractTexture);
                 } catch (IOException e) {
-                    Morph.LOGGER.error("Error creating Icon texture data!");
+                    Constants.LOGGER.error("Error creating Icon texture data!");
                     e.printStackTrace();
                 }
             }

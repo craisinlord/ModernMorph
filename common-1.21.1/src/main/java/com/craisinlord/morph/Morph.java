@@ -1,5 +1,7 @@
 package com.craisinlord.morph;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.platform.PlatformHelper;
 
 public final class Morph {

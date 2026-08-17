@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.render.hand;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -367,7 +369,7 @@ public final class HandHandler
                     }
                     catch(IOException | JsonSyntaxException | IllegalStateException e)
                     {
-                        Morph.LOGGER.error("Error reading file: {}", p);
+                        Constants.LOGGER.error("Error reading file: {}", p);
                         e.printStackTrace();
                     }
                     return false;
@@ -377,19 +379,19 @@ public final class HandHandler
         }
         catch(IOException e)
         {
-            Morph.LOGGER.error("Error reading Hand Infos");
+            Constants.LOGGER.error("Error reading Hand Infos");
             e.printStackTrace();
         }
         for(HandInfo info : infos)
         {
             if(MODEL_HAND_INFO.containsKey(info.getModelClass()))
             {
-                Morph.LOGGER.warn("Hand Info for {} already exists!", info.getModelClass());
+                Constants.LOGGER.warn("Hand Info for {} already exists!", info.getModelClass());
             }
             MODEL_HAND_INFO.put(info.getModelClass(), info);
         }
 
-        Morph.LOGGER.info("Loaded {} Hand Info(s)", MODEL_HAND_INFO.size());
+        Constants.LOGGER.info("Loaded {} Hand Info(s)", MODEL_HAND_INFO.size());
 
         MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.InteractionHand);
     }

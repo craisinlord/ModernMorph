@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.core;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.ichunutil.client.key.KeyBind;
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.api.morph.MorphVariant;
@@ -69,7 +71,7 @@ public class EventHandlerClient
     @SubscribeEvent
     public void onRenderNameplate(RenderNameTagEvent event)
     {
-        if(MorphRenderHandler.denyRenderNameplate || event.getEntity().getPersistentData().contains(MorphVariant.NBT_PLAYER_ID) && !MorphRenderHandler.isRenderingMorph)
+        if(MorphRenderHandler.denyRenderNameplate || MorphHandler.INSTANCE.isMorphGhost(event.getEntity()) && !MorphRenderHandler.isRenderingMorph)
         {
             // event.setCanceled(true);
         }
@@ -153,7 +155,7 @@ public class EventHandlerClient
         }
         else
         {
-            Morph.LOGGER.error("We got morph data but we don't have the save data! Variant: {}", variant.id);
+            Constants.LOGGER.error("We got morph data but we don't have the save data! Variant: {}", variant.id);
         }
     }
 

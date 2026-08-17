@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.resource;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.craisinlord.morph.ichunutil.common.util.IOUtil;
@@ -36,7 +38,7 @@ public class ResourceHandler
 
             try
             {
-                morphDir = FMLPaths.CONFIGDIR.get().resolve(Morph.MOD_ID);
+                morphDir = FMLPaths.CONFIGDIR.get().resolve(Constants.MOD_ID);
                 if(!Files.exists(morphDir)) Files.createDirectory(morphDir);
 
                 Path extractedMarker = morphDir.resolve(MOB_SUPPORT_VERSION + ".extracted");
@@ -47,7 +49,7 @@ public class ResourceHandler
             }
             catch(IOException e)
             {
-                Morph.LOGGER.fatal("Error initialising Morph resources!", e);
+                Constants.LOGGER.error("Error initialising Morph resources!", e);
                 return false;
             }
         }
@@ -59,11 +61,11 @@ public class ResourceHandler
         InputStream in = Morph.class.getResourceAsStream("/mobsupport.zip");
         if(in != null)
         {
-            Morph.LOGGER.info("Extracted {} Morph-related files.", IOUtil.extractFiles(morphDir, in, true));
+            Constants.LOGGER.info("Extracted {} Morph-related files.", IOUtil.extractFiles(morphDir, in, true));
         }
         else
         {
-            Morph.LOGGER.error("Error loading mobsupport.zip. InputStream was null.");
+            Constants.LOGGER.error("Error loading mobsupport.zip. InputStream was null.");
         }
 
         FileUtils.writeStringToFile(extractedMarker.toFile(), "", StandardCharsets.UTF_8);

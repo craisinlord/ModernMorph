@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.morph;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.ichunutil.common.entity.util.EntityHelper;
 import com.craisinlord.morph.api.mob.trait.Trait;
 import com.craisinlord.morph.api.morph.MorphInfo;
@@ -33,7 +35,7 @@ import java.util.*;
 
 public class MorphInfoImpl extends MorphInfo
 {
-    public static final ResourceLocation MORPH_ATTRIBUTE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(Morph.MOD_ID, "morph_attribute_modifier");
+    public static final ResourceLocation MORPH_ATTRIBUTE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_attribute_modifier");
 
     private final Random rand = new Random();
 

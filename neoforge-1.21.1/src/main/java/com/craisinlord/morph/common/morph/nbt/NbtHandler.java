@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.morph.nbt;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -48,13 +50,13 @@ public class NbtHandler
                         }
                         else
                         {
-                            Morph.LOGGER.error("Error reading NBT Modifier file, no forClass: {}", file);
+                            Constants.LOGGER.error("Error reading NBT Modifier file, no forClass: {}", file);
                             return false;
                         }
                     }
                     catch(IOException | JsonSyntaxException | IllegalStateException e)
                     {
-                        Morph.LOGGER.error("Error reading NBT Modifier file: {}", file);
+                        Constants.LOGGER.error("Error reading NBT Modifier file: {}", file);
                         e.printStackTrace();
                     }
                     catch(ClassNotFoundException ignored){}
@@ -64,10 +66,10 @@ public class NbtHandler
         }
         catch(IOException e)
         {
-            Morph.LOGGER.error("Error loading NBT Modifier files.", e);
+            Constants.LOGGER.error("Error loading NBT Modifier files.", e);
         }
 
-        Morph.LOGGER.info("Loaded {} NBT Modifier(s)", NBT_MODIFIERS.size() + NBT_MODIFIERS_INTERFACES.size());
+        Constants.LOGGER.info("Loaded {} NBT Modifier(s)", NBT_MODIFIERS.size() + NBT_MODIFIERS_INTERFACES.size());
 
         setupInterfaceModifiers();
 
@@ -119,7 +121,7 @@ public class NbtHandler
 
             if(!forInterface && NBT_MODIFIERS.containsKey(clz) || forInterface && NBT_MODIFIERS_INTERFACES.containsKey(clz))
             {
-                Morph.LOGGER.warn("We already have another NBT Modifier for {}", clz.getName());
+                Constants.LOGGER.warn("We already have another NBT Modifier for {}", clz.getName());
             }
 
             try
@@ -136,7 +138,7 @@ public class NbtHandler
             }
             catch(Throwable t)
             {
-                Morph.LOGGER.error("Error deserialising NBT Modifier for {}", clz.getName());
+                Constants.LOGGER.error("Error deserialising NBT Modifier for {}", clz.getName());
                 t.printStackTrace();
             }
             return true;

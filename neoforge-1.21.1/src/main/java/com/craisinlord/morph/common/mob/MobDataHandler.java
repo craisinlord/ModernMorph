@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.mob;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -46,13 +48,13 @@ public class MobDataHandler
                         }
                         else
                         {
-                            Morph.LOGGER.error("Error reading Mob Data file, no forEntity: {}", file);
+                            Constants.LOGGER.error("Error reading Mob Data file, no forEntity: {}", file);
                             return false;
                         }
                     }
                     catch(IOException | JsonSyntaxException | IllegalStateException e)
                     {
-                        Morph.LOGGER.error("Error reading Mob Data file: {}", file);
+                        Constants.LOGGER.error("Error reading Mob Data file: {}", file);
                         e.printStackTrace();
                     }
                 }
@@ -61,10 +63,10 @@ public class MobDataHandler
         }
         catch(IOException e)
         {
-            Morph.LOGGER.error("Error loading Mob Data files.", e);
+            Constants.LOGGER.error("Error loading Mob Data files.", e);
         }
 
-        Morph.LOGGER.info("Loaded {} Mob Data(s) from {} files", MOB_DATA.size(), filesProcessed);
+        Constants.LOGGER.info("Loaded {} Mob Data(s) from {} files", MOB_DATA.size(), filesProcessed);
 
         readdModMobData();
 
@@ -82,7 +84,7 @@ public class MobDataHandler
 
             if(MOB_DATA.containsKey(rl))
             {
-                Morph.LOGGER.warn("We already have another Mob Data for {}", resourceId);
+                Constants.LOGGER.warn("We already have another Mob Data for {}", resourceId);
             }
 
             try
@@ -95,7 +97,7 @@ public class MobDataHandler
             }
             catch(Throwable t)
             {
-                Morph.LOGGER.error("Error deserialising Mob Data for {}", resourceId);
+                Constants.LOGGER.error("Error deserialising Mob Data for {}", resourceId);
                 t.printStackTrace();
             }
             return true;
@@ -109,7 +111,7 @@ public class MobDataHandler
 
         if(MOB_DATA.containsKey(rl))
         {
-            Morph.LOGGER.warn("We already have another Mob Data for {}. This is a mod-level override so we shall acknowledge it.", rl.toString());
+            Constants.LOGGER.warn("We already have another Mob Data for {}. This is a mod-level override so we shall acknowledge it.", rl.toString());
         }
 
         MOB_DATA.put(rl, data);

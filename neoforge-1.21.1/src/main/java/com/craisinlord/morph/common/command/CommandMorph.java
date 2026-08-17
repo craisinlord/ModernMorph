@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.command;
 
+import com.craisinlord.morph.Constants;
+
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -90,7 +92,7 @@ public class CommandMorph
                                     }
                                     catch(IOException e)
                                     {
-                                        Morph.LOGGER.warn("Error extracting mod support files.", e);
+                                        Constants.LOGGER.warn("Error extracting mod support files.", e);
                                         throw EXTRACTION_ERROR.create();
                                     }
                                 })

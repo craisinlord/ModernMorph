@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.biomass;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.JsonSyntaxException;
 import com.craisinlord.morph.ichunutil.common.util.IOUtil;
 import com.craisinlord.morph.api.biomass.BiomassUpgradeInfo;
@@ -33,11 +35,11 @@ public class BiomassUpgradeHandler
                         BiomassUpgradeInfo upgradeInfo = ResourceHandler.GSON.fromJson(FileUtils.readFileToString(file, "UTF-8"), BiomassUpgradeInfo.class);
                         if(upgradeInfo.id == null)
                         {
-                            Morph.LOGGER.error("Biomass Upgrade has no id: {}", file);
+                            Constants.LOGGER.error("Biomass Upgrade has no id: {}", file);
                         }
                         else if(upgradeInfo.parentId == null)
                         {
-                            Morph.LOGGER.error("Biomass Upgrade has no parent id: {}", file);
+                            Constants.LOGGER.error("Biomass Upgrade has no parent id: {}", file);
                         }
                         else
                         {
@@ -47,7 +49,7 @@ public class BiomassUpgradeHandler
                     }
                     catch(IOException | JsonSyntaxException | IllegalStateException e)
                     {
-                        Morph.LOGGER.error("Error reading Biomass Upgrade file: {}", file);
+                        Constants.LOGGER.error("Error reading Biomass Upgrade file: {}", file);
                         e.printStackTrace();
                     }
                 }
@@ -56,13 +58,13 @@ public class BiomassUpgradeHandler
         }
         catch(IOException e)
         {
-            Morph.LOGGER.error("Error loading Biomass files.", e);
+            Constants.LOGGER.error("Error loading Biomass files.", e);
         }
 
         upgradeMap.entrySet().removeIf(e -> {
             if(!e.getValue().parentId.equals("root") && !upgradeMap.containsKey(e.getValue().parentId))
             {
-                Morph.LOGGER.error("Removing biomass upgrade with ID {} as we cannot find their parent with ID {}", e.getValue().id, e.getValue().parentId);
+                Constants.LOGGER.error("Removing biomass upgrade with ID {} as we cannot find their parent with ID {}", e.getValue().id, e.getValue().parentId);
                 return true;
             }
             return false;
@@ -70,7 +72,7 @@ public class BiomassUpgradeHandler
 
         BIOMASS_UPGRADES.putAll(upgradeMap);
 
-        Morph.LOGGER.info("Loaded {} Biomass Upgrade(s)", BIOMASS_UPGRADES.size());
+        Constants.LOGGER.info("Loaded {} Biomass Upgrade(s)", BIOMASS_UPGRADES.size());
 
         MorphLoadResourceEvent.post(MorphLoadResourceEvent.Type.BIOMASS);
     }

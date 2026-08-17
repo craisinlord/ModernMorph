@@ -1,4 +1,6 @@
 package com.craisinlord.morph.client.config;
+
+import com.craisinlord.morph.Constants;
 import com.craisinlord.morph.client.render.InteractionHandHandler;
 
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.WindowPopup;
@@ -50,7 +52,7 @@ public class ConfigClient extends ConfigBase
 
     public ConfigClient()
     {
-        super(Morph.MOD_ID + "-client.toml");
+        super(Constants.MOD_ID + "-client.toml");
     }
 
     @Override
@@ -129,14 +131,14 @@ public class ConfigClient extends ConfigBase
     @Override
     public String getModId()
     {
-        return Morph.MOD_ID;
+        return Constants.MOD_ID;
     }
 
     @Nonnull
     @Override
     public String getConfigName()
     {
-        return Morph.MOD_NAME;
+        return Constants.MOD_NAME;
     }
 
     @Nonnull

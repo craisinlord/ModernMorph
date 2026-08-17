@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.gui.biomass.window.element;
 
+import com.craisinlord.morph.Constants;
+
 import net.minecraft.client.gui.GuiGraphics;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.Fragment;
@@ -92,7 +94,7 @@ public class ElementBiomassUpgrades extends ElementFertile<WindowBiomassUpgrades
             }
             else
             {
-                Morph.LOGGER.error("Cannot find root upgrade node!");
+                Constants.LOGGER.error("Cannot find root upgrade node!");
             }
         }
         getEventListeners().forEach(Fragment::init);

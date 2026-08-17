@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.gui.mob.window;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.common.base.Splitter;
 import com.craisinlord.morph.ichunutil.client.gui.bns.Theme;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.Window;
@@ -486,7 +488,7 @@ public class WindowMobData extends Window<WorkspaceMobData>
             }
             catch(Throwable e)
             {
-                Morph.LOGGER.error("Error exporting Mob Data file.", e);
+                Constants.LOGGER.error("Error exporting Mob Data file.", e);
             }
 
             return false;

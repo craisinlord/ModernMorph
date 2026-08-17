@@ -1,5 +1,7 @@
 package com.craisinlord.morph.client.gui.nbt.window;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.gson.reflect.TypeToken;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.Window;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.WindowPopup;
@@ -681,7 +683,7 @@ public class WindowNbt extends Window<WorkspaceNbt>
             }
             catch(Throwable e)
             {
-                Morph.LOGGER.error("Error exporting NBT Modifier file.", e);
+                Constants.LOGGER.error("Error exporting NBT Modifier file.", e);
             }
 
             return false;

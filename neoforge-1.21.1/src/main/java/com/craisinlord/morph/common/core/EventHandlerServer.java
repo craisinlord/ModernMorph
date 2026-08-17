@@ -38,7 +38,7 @@ public class EventHandlerServer
     public void onEntityJoinWorld(EntityJoinLevelEvent event)
     {
         //We're trying to add a morph entity to the world, cancel this event
-        if(event.getEntity().getPersistentData().contains(MorphVariant.NBT_PLAYER_ID))
+        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity()))
         {
             event.setCanceled(true);
         }
@@ -48,13 +48,13 @@ public class EventHandlerServer
     public void onLivingAttacked(LivingIncomingDamageEvent event)
     {
         //The entity attacking is a morph. Cancel the event.
-        if(event.getSource().getDirectEntity() != null && event.getSource().getDirectEntity().getPersistentData().contains(MorphVariant.NBT_PLAYER_ID))
+        if(MorphHandler.INSTANCE.isMorphGhost(event.getSource().getDirectEntity()))
         {
             event.setCanceled(true);
         }
 
         //The entity getting hurt is a morph. Cancel the event.
-        if(event.getEntity().getPersistentData().contains(MorphVariant.NBT_PLAYER_ID)) // Do not cancel if it's from a kill command
+        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity())) // Do not cancel if it's from a kill command
         {
             event.setCanceled(true);
         }
@@ -64,7 +64,7 @@ public class EventHandlerServer
     public void onLivingDeath(LivingDeathEvent event)
     {
         //The entity dying is a morph. Cancel the event.
-        if(event.getEntity().getPersistentData().contains(MorphVariant.NBT_PLAYER_ID))
+        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity()))
         {
             event.setCanceled(true);
             return;

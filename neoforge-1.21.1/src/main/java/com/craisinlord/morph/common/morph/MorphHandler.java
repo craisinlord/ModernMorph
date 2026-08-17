@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common.morph;
 
+import com.craisinlord.morph.Constants;
+
 import com.google.common.base.Splitter;
 import com.mojang.authlib.GameProfile;
 import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
@@ -415,7 +417,7 @@ public final class MorphHandler implements IApi
     {
         if(Morph.configServer != null && Morph.configServer.supportedAttributesMap.isEmpty())
         {
-            Morph.LOGGER.warn("[MorphAttr] supportedAttributesMap is empty! Forcing a parse.");
+            Constants.LOGGER.warn("[MorphAttr] supportedAttributesMap is empty! Forcing a parse.");
             Morph.configServer.onConfigLoaded();
         }
         return Morph.configServer != null ? Morph.configServer.supportedAttributesMap : Collections.emptyMap();
@@ -428,17 +430,22 @@ public final class MorphHandler implements IApi
         return getMorphInfo(player).getActiveMorphEntity();
     }
 
+    public boolean isMorphGhost(net.minecraft.world.entity.Entity entity)
+    {
+        return entity != null && com.craisinlord.morph.platform.PlatformHelper.getInstance().getPersistentData(entity).contains(MorphVariant.NBT_PLAYER_ID);
+    }
+
     @Override
     public boolean isEntityAMorph(LivingEntity living)
     {
-        return living != null && living.getPersistentData().contains(MorphVariant.NBT_PLAYER_ID);
+        return isMorphGhost(living);
     }
 
     @Nullable
     @Override
     public UUID getUuidOfPlayerForMorph(LivingEntity living)
     {
-        return living != null && living.getPersistentData().contains(MorphVariant.NBT_PLAYER_ID) ? living.getPersistentData().getUUID(MorphVariant.NBT_PLAYER_ID) : null;
+        return isMorphGhost(living) ? com.craisinlord.morph.platform.PlatformHelper.getInstance().getPersistentData(living).getUUID(MorphVariant.NBT_PLAYER_ID) : null;
     }
 
     @Nonnull

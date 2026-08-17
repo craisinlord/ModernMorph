@@ -1,5 +1,7 @@
 package com.craisinlord.morph.common;
 
+import com.craisinlord.morph.Constants;
+
 import com.craisinlord.morph.ichunutil.common.data.AdvancementGen;
 import com.craisinlord.morph.ichunutil.common.network.PacketChannel;
 import com.craisinlord.morph.api.MorphApi;
@@ -62,7 +64,7 @@ import javax.annotation.Nullable;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-@Mod(Morph.MOD_ID)
+@Mod(Constants.MOD_ID)
 public class Morph
 {
     public static final String MOD_NAME = "Morph";
