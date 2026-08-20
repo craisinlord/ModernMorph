@@ -10,7 +10,6 @@ import com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs;
 import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
 import com.craisinlord.morph.ichunutil.common.config.annotations.CategoryDivider;
 import com.craisinlord.morph.ichunutil.common.config.annotations.Prop;
-import com.craisinlord.morph.common.Morph;
 import com.craisinlord.morph.common.resource.ResourceHandler;
 import net.minecraft.client.resources.language.I18n;
 

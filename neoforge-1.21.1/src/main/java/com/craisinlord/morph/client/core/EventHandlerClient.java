@@ -6,7 +6,8 @@ import com.craisinlord.morph.ichunutil.client.key.KeyBind;
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.api.morph.MorphVariant;
 import com.craisinlord.morph.client.render.MorphRenderHandler;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.morph.MorphInfoImpl;
 import com.craisinlord.morph.common.morph.save.PlayerMorphData;
@@ -41,7 +42,7 @@ public class EventHandlerClient
         Player player = event.getEntity();
 
         //Disables the render of this player if this player is riding the render view entity and the game is in first person
-        if(Morph.configClient.morphDisableRidingPlayerRenderInFirstPerson && player.getVehicle() == net.minecraft.client.Minecraft.getInstance().cameraEntity && net.minecraft.client.Minecraft.getInstance().options.getCameraType().equals(CameraType.FIRST_PERSON))
+        if(MorphNeoForge.configClient.morphDisableRidingPlayerRenderInFirstPerson && player.getVehicle() == net.minecraft.client.Minecraft.getInstance().cameraEntity && net.minecraft.client.Minecraft.getInstance().options.getCameraType().equals(CameraType.FIRST_PERSON))
         {
             event.setCanceled(true);
             return;
@@ -162,6 +163,7 @@ public class EventHandlerClient
     public void setPlayerMorphData(PlayerMorphData playerMorphData)
     {
         morphData = playerMorphData;
+        Morph.clientPlayerMorphData = playerMorphData;
 
         if(morphData == null) //disconnected, do cleanup
         {

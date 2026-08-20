@@ -6,7 +6,7 @@ import com.craisinlord.morph.ichunutil.client.render.RenderHelper;
 import com.craisinlord.morph.ichunutil.client.tracker.ClientEntityTracker;
 import com.craisinlord.morph.ichunutil.common.entity.util.EntityHelper;
 import com.craisinlord.morph.client.render.MorphRenderHandler;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.CameraType;
@@ -83,13 +83,12 @@ public class EntityAcquisition extends Entity
                 this.discard();
             }
         }
-        else if(age > Morph.configClient.acquisitionTendrilMaxChild * 10 + 100) //probably too long, kill it off
+        else if(age > MorphNeoForge.configClient.acquisitionTendrilMaxChild * 10 + 100) //probably too long, kill it off
         {
             this.discard();
 
             if(livingOrigin instanceof Player)
             {
-                // EntityBiomassAbility ability = Morph.EntityTypes.BIOMASS_ABILITY.create(this.level()).setInfo((Player)livingOrigin, 10, 0);
                 // ((ClientLevel)this.level()).addEntity(ability);
             }
         }
@@ -162,7 +161,6 @@ public class EntityAcquisition extends Entity
 
                 if(livingOrigin instanceof Player)
                 {
-                    // EntityBiomassAbility ability = Morph.EntityTypes.BIOMASS_ABILITY.create(this.level()).setInfo((Player)livingOrigin, 10, 0);
                     // ((ClientLevel)this.level()).addEntity(ability);
                 }
             }
@@ -352,7 +350,7 @@ public class EntityAcquisition extends Entity
                 {
                     if(height < maxGrowth)
                     {
-                        float maxTendrilGrowth = Math.max(0.0625F, distToEnt / Morph.configClient.acquisitionTendrilMaxChild + (float)random.nextGaussian() * 0.125F); //in blocks
+                        float maxTendrilGrowth = Math.max(0.0625F, distToEnt / MorphNeoForge.configClient.acquisitionTendrilMaxChild + (float)random.nextGaussian() * 0.125F); //in blocks
                         height += maxTendrilGrowth * 16F;
                         if(getReachCoord().distanceTo(getTargetPos(!acquiredCapture.infos.isEmpty())) < Math.max(0.5F, maxTendrilGrowth)) //close enough?
                         {
@@ -417,7 +415,7 @@ public class EntityAcquisition extends Entity
                 }
                 else if(retractTime <= 3)
                 {
-                    float maxTendrilGrowth = Math.max(0.0625F, distToEnt / Morph.configClient.acquisitionTendrilMaxChild + (float)random.nextGaussian() * 0.125F); //in blocks
+                    float maxTendrilGrowth = Math.max(0.0625F, distToEnt / MorphNeoForge.configClient.acquisitionTendrilMaxChild + (float)random.nextGaussian() * 0.125F); //in blocks
                     if(getReachCoord().distanceTo(getTargetPos()) > Math.max(0.5F, maxTendrilGrowth))
                     {
                         Vec3 pos = getTargetPos();
@@ -441,7 +439,7 @@ public class EntityAcquisition extends Entity
                         rotateSpin += spinFactor;
                     }
 
-                    float maxTendrilGrowth = Math.max(0.0625F, distToEnt / (Morph.configClient.acquisitionTendrilMaxChild * 2F) + (float)random.nextGaussian() * 0.125F); //in blocks
+                    float maxTendrilGrowth = Math.max(0.0625F, distToEnt / (MorphNeoForge.configClient.acquisitionTendrilMaxChild * 2F) + (float)random.nextGaussian() * 0.125F); //in blocks
                     height -= maxTendrilGrowth * 16F;
                     if(height <= 0)
                     {
@@ -538,7 +536,7 @@ public class EntityAcquisition extends Entity
                 float alpha = 1F;
                 if(entity.livingOrigin == net.minecraft.client.Minecraft.getInstance().cameraEntity && net.minecraft.client.Minecraft.getInstance().options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON)
                 {
-                    alpha = Mth.clamp((depth + 1) / (float)Morph.configClient.acquisitionTendrilPartOpacity, 0F, 1F);
+                    alpha = Mth.clamp((depth + 1) / (float)MorphNeoForge.configClient.acquisitionTendrilPartOpacity, 0F, 1F);
                 }
 
                 stack.pushPose();
@@ -639,7 +637,7 @@ public class EntityAcquisition extends Entity
                 float alpha = 1F;
                 if(acquisition.livingOrigin == net.minecraft.client.Minecraft.getInstance().cameraEntity && net.minecraft.client.Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON)
                 {
-                    alpha = Mth.clamp((depth + 1) / (float)Morph.configClient.acquisitionTendrilPartOpacity, 0F, 1F);
+                    alpha = Mth.clamp((depth + 1) / (float)MorphNeoForge.configClient.acquisitionTendrilPartOpacity, 0F, 1F);
                 }
 
                 if(alpha > 0F)

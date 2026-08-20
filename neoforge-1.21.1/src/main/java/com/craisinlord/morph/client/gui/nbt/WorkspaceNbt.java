@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.craisinlord.morph.ichunutil.client.gui.bns.Workspace;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
 import com.craisinlord.morph.client.gui.nbt.window.WindowNbt;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ public class WorkspaceNbt extends Workspace
 
     public WorkspaceNbt(Screen lastScreen, LivingEntity target)
     {
-        super(lastScreen, Component.translatable("morph.gui.workspace.nbt.title"), Morph.configClient.guiMinecraftStyle);
+        super(lastScreen, Component.translatable("morph.gui.workspace.nbt.title"), MorphNeoForge.configClient.guiMinecraftStyle);
 
         this.target = target;
 

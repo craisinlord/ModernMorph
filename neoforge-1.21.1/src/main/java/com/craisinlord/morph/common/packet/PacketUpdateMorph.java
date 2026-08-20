@@ -2,7 +2,7 @@ package com.craisinlord.morph.common.packet;
 
 import com.craisinlord.morph.ichunutil.common.network.AbstractPacket;
 import com.craisinlord.morph.api.morph.MorphVariant;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 

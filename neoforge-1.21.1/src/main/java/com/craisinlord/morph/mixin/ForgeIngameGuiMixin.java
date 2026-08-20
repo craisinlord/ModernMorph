@@ -1,7 +1,7 @@
 package com.craisinlord.morph.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,18 +14,16 @@ public abstract class ForgeIngameGuiMixin
     @Inject(method = "render", at = @At("HEAD"))
     public void renderPre(net.minecraft.client.gui.GuiGraphics guiGraphics, net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci)
     {
-        if(Morph.eventHandlerClient != null && Morph.eventHandlerClient.hudHandler != null)
+        if(MorphNeoForge.eventHandlerClient != null && MorphNeoForge.eventHandlerClient.hudHandler != null)
         {
-            // Morph.eventHandlerClient.hudHandler.preDrawBiomassBar(guiGraphics, deltaTracker);
         }
     }
 
     @Inject(method = "render", at = @At("RETURN"))
     public void renderPost(net.minecraft.client.gui.GuiGraphics guiGraphics, net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci)
     {
-        if(Morph.eventHandlerClient != null && Morph.eventHandlerClient.hudHandler != null)
+        if(MorphNeoForge.eventHandlerClient != null && MorphNeoForge.eventHandlerClient.hudHandler != null)
         {
-            // Morph.eventHandlerClient.hudHandler.postDrawBiomassBar(guiGraphics, deltaTracker);
         }
     }
 }

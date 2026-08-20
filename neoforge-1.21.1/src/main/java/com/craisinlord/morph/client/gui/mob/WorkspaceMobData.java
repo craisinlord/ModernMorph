@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.craisinlord.morph.ichunutil.client.gui.bns.Workspace;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
 import com.craisinlord.morph.client.gui.mob.window.WindowMobData;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -17,7 +17,7 @@ public class WorkspaceMobData extends Workspace
 
     public WorkspaceMobData(Screen lastScreen)
     {
-        super(lastScreen, Component.translatable("morph.gui.workspace.mobData.title"), Morph.configClient.guiMinecraftStyle);
+        super(lastScreen, Component.translatable("morph.gui.workspace.mobData.title"), MorphNeoForge.configClient.guiMinecraftStyle);
 
         windowMobData = new WindowMobData(this);
         windowMobData.size(0, 20);

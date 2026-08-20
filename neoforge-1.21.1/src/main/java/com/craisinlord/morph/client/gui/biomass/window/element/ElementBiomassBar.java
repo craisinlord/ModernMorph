@@ -3,7 +3,7 @@ package com.craisinlord.morph.client.gui.biomass.window.element;
 import net.minecraft.client.gui.GuiGraphics;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.Element;
 import com.craisinlord.morph.client.gui.biomass.window.WindowHeader;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -21,7 +21,7 @@ public class ElementBiomassBar extends Element<WindowHeader.ViewHeader>
         int x = getLeft();
         int y = getTop() + (int)((getHeight() - 5) / 2D);
 
-        Morph.eventHandlerClient.hudHandler.drawBiomassBar(guiGraphics, x, y, partialTick, 1F);
+        MorphNeoForge.eventHandlerClient.hudHandler.drawBiomassBar(guiGraphics, x, y, partialTick, 1F);
     }
 
     @Nullable

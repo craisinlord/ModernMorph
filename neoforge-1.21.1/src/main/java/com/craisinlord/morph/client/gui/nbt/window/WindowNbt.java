@@ -13,7 +13,6 @@ import com.craisinlord.morph.api.morph.MorphVariant;
 import com.craisinlord.morph.client.gui.mob.window.WindowMobData;
 import com.craisinlord.morph.client.gui.nbt.WorkspaceNbt;
 import com.craisinlord.morph.client.gui.window.element.ElementRenderEntity;
-import com.craisinlord.morph.common.Morph;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.morph.nbt.NbtHandler;
 import com.craisinlord.morph.common.resource.ResourceHandler;

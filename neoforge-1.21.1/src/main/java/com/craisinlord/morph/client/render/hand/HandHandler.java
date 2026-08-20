@@ -13,7 +13,6 @@ import com.craisinlord.morph.ichunutil.common.util.IOUtil;
 import com.craisinlord.morph.api.event.MorphLoadResourceEvent;
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.client.render.MorphRenderHandler;
-import com.craisinlord.morph.common.Morph;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.resource.ResourceHandler;
 import net.minecraft.client.Minecraft;

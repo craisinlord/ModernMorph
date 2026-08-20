@@ -2,7 +2,7 @@ package com.craisinlord.morph.common.core;
 
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.api.morph.MorphVariant;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
 import com.craisinlord.morph.common.biomass.BiomassUpgradeHandler;
 import com.craisinlord.morph.common.command.CommandMorph;
 import com.craisinlord.morph.common.morph.MorphHandler;

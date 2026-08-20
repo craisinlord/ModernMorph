@@ -11,7 +11,7 @@ import com.craisinlord.morph.ichunutil.client.render.RenderHelper;
 import com.craisinlord.morph.api.biomass.BiomassUpgrade;
 import com.craisinlord.morph.api.biomass.BiomassUpgradeInfo;
 import com.craisinlord.morph.client.gui.biomass.window.WindowBiomassUpgrades;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import com.craisinlord.morph.common.biomass.BiomassUpgradeHandler;
 
 import javax.annotation.Nonnull;
@@ -51,7 +51,7 @@ public class ElementBiomassUpgrades extends ElementFertile<WindowBiomassUpgrades
 
             for(BiomassUpgradeInfo value : BiomassUpgradeHandler.BIOMASS_UPGRADES.values())
             {
-                BiomassUpgrade upgrade = Morph.eventHandlerClient.morphData.getBiomassUpgrade(value.id);
+                BiomassUpgrade upgrade = MorphNeoForge.eventHandlerClient.morphData.getBiomassUpgrade(value.id);
                 ElementUpgradeNode node = new ElementUpgradeNode(this, value, upgrade, e -> {
                     ArrayList<ElementUpgradeNode> activeNodes = getActiveNodes();
                     for(ElementUpgradeNode activeNode : activeNodes)

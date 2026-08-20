@@ -10,7 +10,7 @@ import com.craisinlord.morph.client.gui.biomass.scene.SceneBiomassUpgrades;
 import com.craisinlord.morph.client.gui.biomass.scene.SceneMorphs;
 import com.craisinlord.morph.client.gui.biomass.window.WindowHeader;
 import com.craisinlord.morph.client.gui.biomass.window.WindowSidebar;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -36,7 +36,7 @@ public class WorkspaceMorph extends Workspace
 
     public WorkspaceMorph(Screen lastScreen)
     {
-        super(lastScreen, Component.translatable("morph.gui.workspace.title"), Morph.configClient.guiMinecraftStyle);
+        super(lastScreen, Component.translatable("morph.gui.workspace.title"), MorphNeoForge.configClient.guiMinecraftStyle);
 
         windowHeader = new WindowHeader(this);
         windowHeader.size(0, 20);

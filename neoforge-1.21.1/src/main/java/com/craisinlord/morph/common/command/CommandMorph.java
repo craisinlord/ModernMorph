@@ -12,7 +12,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.craisinlord.morph.ichunutil.common.entity.util.EntityHelper;
 import com.craisinlord.morph.api.morph.MorphVariant;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.morph.save.PlayerMorphData;
 import com.craisinlord.morph.common.packet.PacketOpenGenerator;

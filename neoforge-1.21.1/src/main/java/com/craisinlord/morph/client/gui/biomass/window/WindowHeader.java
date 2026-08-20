@@ -9,7 +9,7 @@ import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.Elemen
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.ElementToggle;
 import com.craisinlord.morph.client.gui.biomass.WorkspaceMorph;
 import com.craisinlord.morph.client.gui.biomass.window.element.ElementBiomassBar;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import net.minecraft.client.resources.language.I18n;
 
 import javax.annotation.Nonnull;
@@ -55,8 +55,8 @@ public class WindowHeader extends Window<WorkspaceMorph>
         public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
         {
             ElementTextWrapper text = getById("text");
-            String weightKg = WorkspaceMorph.FORMATTER.format(Morph.eventHandlerClient.morphData.biomass);
-            String weightLb = WorkspaceMorph.FORMATTER.format(Morph.eventHandlerClient.morphData.biomass * 2.20462D);
+            String weightKg = WorkspaceMorph.FORMATTER.format(MorphNeoForge.eventHandlerClient.morphData.biomass);
+            String weightLb = WorkspaceMorph.FORMATTER.format(MorphNeoForge.eventHandlerClient.morphData.biomass * 2.20462D);
             text.setText(weightKg + " kg");
             text.setTooltip(I18n.get("morph.gui.text.weight.tooltip", weightKg, weightLb));
             text.init();

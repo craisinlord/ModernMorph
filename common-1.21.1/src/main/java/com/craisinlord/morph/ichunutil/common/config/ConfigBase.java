@@ -79,6 +79,8 @@ public abstract class ConfigBase
 
         config.save();
 
+        onConfigLoaded();
+
         return (T)this;
     }
 

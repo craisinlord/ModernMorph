@@ -14,7 +14,8 @@ import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.api.morph.MorphState;
 import com.craisinlord.morph.api.morph.MorphVariant;
 import com.craisinlord.morph.client.gui.biomass.WorkspaceMorph;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import com.craisinlord.morph.common.biomass.Upgrades;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.client.render.MorphRenderHandler;
@@ -588,13 +589,13 @@ public class HudHandler {
 
         double zLevel = 0D;
 
-        double size = 50 * Morph.configClient.selectorScale;
+        double size = 50 * MorphNeoForge.configClient.selectorScale;
 
         float outProg = EntityHelper
                 .sineifyProgress(Mth.clamp((showSelector ? ((showTime + partialTick) / SHOW_SELECTOR_TIME)
                         : (showTime - partialTick) / SHOW_SELECTOR_TIME), 0F, 1F));
 
-        int top = Morph.configClient.selectorDistanceFromTop;
+        int top = MorphNeoForge.configClient.selectorDistanceFromTop;
 
         double posX = -size * (1F - outProg);
 
@@ -845,7 +846,7 @@ public class HudHandler {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         double diameter = Math.min(window.getGuiScaledWidth(), window.getGuiScaledHeight())
-                * Morph.configClient.radialScale;
+                * MorphNeoForge.configClient.radialScale;
         double radius = diameter / 2D;
 
         double radialProg = EntityHelper.sineifyProgress(Mth.clamp((radialTime + partialTick) / RADIAL_TIME, 0F, 1F));
@@ -1038,7 +1039,7 @@ public class HudHandler {
 
     private boolean isMouseOutsideRadialDeadZone(Window window) {
         double diameter = Math.min(window.getGuiScaledWidth(), window.getGuiScaledHeight())
-                * Morph.configClient.radialScale;
+                * MorphNeoForge.configClient.radialScale;
         double deadZoneBorder = diameter / 2D * 0.55F;
 
         return MouseHelper.getMouseDistanceFromCenter(window) > deadZoneBorder;
@@ -1049,8 +1050,8 @@ public class HudHandler {
     }
 
     private boolean shouldShowBiomassBar() {
-        return Morph.configClient.biomassBarMode == 1 && biomassBarRequiresUpdate()
-                || Morph.configClient.biomassBarMode == 2;
+        return MorphNeoForge.configClient.biomassBarMode == 1 && biomassBarRequiresUpdate()
+                || MorphNeoForge.configClient.biomassBarMode == 2;
     }
 
     private boolean biomassBarRequiresUpdate() {
@@ -1073,7 +1074,7 @@ public class HudHandler {
 
     // helper func
     private PlayerMorphData getMorphData() {
-        return Morph.eventHandlerClient.morphData;
+        return MorphNeoForge.eventHandlerClient.morphData;
     }
 
     @SubscribeEvent
@@ -1348,7 +1349,7 @@ public class HudHandler {
 
     @SubscribeEvent
     public void onRawMouseInput(InputEvent.MouseButton.Pre event) {
-        if (Morph.configClient.selectorAllowMouseControl && event.getAction() == GLFW.GLFW_PRESS) {
+        if (MorphNeoForge.configClient.selectorAllowMouseControl && event.getAction() == GLFW.GLFW_PRESS) {
             if (showSelector) {
                 event.setCanceled(true);
 
@@ -1374,7 +1375,7 @@ public class HudHandler {
 
     @SubscribeEvent
     public void onMouseScroll(MouseScrollingEvent event) {
-        if (Morph.configClient.selectorAllowMouseControl && showSelector && event.getScrollDeltaY() != 0) {
+        if (MorphNeoForge.configClient.selectorAllowMouseControl && showSelector && event.getScrollDeltaY() != 0) {
             event.setCanceled(true);
 
             shiftIndexSelector(event.getScrollDeltaY() < 0, Screen.hasShiftDown());

@@ -17,7 +17,7 @@ import com.craisinlord.morph.api.mob.trait.Trait;
 import com.craisinlord.morph.api.morph.MorphVariant;
 import com.craisinlord.morph.client.gui.mob.WorkspaceMobData;
 import com.craisinlord.morph.client.gui.window.element.ElementRenderEntity;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import com.craisinlord.morph.common.mob.MobDataHandler;
 import com.craisinlord.morph.common.resource.ResourceHandler;
 import net.minecraft.client.Minecraft;
@@ -136,9 +136,9 @@ public class WindowMobData extends Window<WorkspaceMobData>
             listMorphs = new ElementList<>(this).setScrollVertical(svClass);
             listMorphs.setSize(50, 20);
             listMorphs.constraints().left(textClass, Constraint.Property.Type.LEFT, 0).top(textClass, Constraint.Property.Type.BOTTOM, -1).bottom(this, Constraint.Property.Type.BOTTOM, padding).right(svClass, Constraint.Property.Type.LEFT, 0);
-            if(Morph.eventHandlerClient.morphData != null)
+            if(MorphNeoForge.eventHandlerClient.morphData != null)
             {
-                for(MorphVariant morph : Morph.eventHandlerClient.morphData.morphs)
+                for(MorphVariant morph : MorphNeoForge.eventHandlerClient.morphData.morphs)
                 {
                     if(!morph.id.equals(ResourceLocation.fromNamespaceAndPath("minecraft", "player")) && morph.hasVariants())
                     {

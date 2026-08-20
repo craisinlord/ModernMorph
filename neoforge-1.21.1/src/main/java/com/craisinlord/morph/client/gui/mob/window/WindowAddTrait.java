@@ -9,7 +9,6 @@ import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constrai
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.View;
 import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.*;
 import com.craisinlord.morph.api.mob.trait.Trait;
-import com.craisinlord.morph.common.Morph;
 import com.craisinlord.morph.common.mob.TraitHandler;
 import net.minecraft.client.resources.language.I18n;
 

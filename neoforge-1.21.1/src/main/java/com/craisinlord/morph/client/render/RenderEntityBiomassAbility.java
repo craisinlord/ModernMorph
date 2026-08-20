@@ -2,7 +2,7 @@ package com.craisinlord.morph.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.craisinlord.morph.client.entity.EntityBiomassAbility;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.morph.MorphInfoImpl;
 import net.minecraft.client.Minecraft;

@@ -3,7 +3,7 @@ package com.craisinlord.morph.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.craisinlord.morph.client.entity.EntityAcquisition;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.Morph;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.model.EntityModel;

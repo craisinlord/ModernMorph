@@ -1,7 +1,7 @@
 package com.craisinlord.morph.client.network;
 
 import com.craisinlord.morph.api.morph.MorphVariant;
-import com.craisinlord.morph.common.Morph;
+import com.craisinlord.morph.neoforge.MorphNeoForge;
 import com.craisinlord.morph.common.morph.save.PlayerMorphData;
 import com.craisinlord.morph.common.packet.*;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,7 @@ public class ClientPayloadHandler {
         if(origin instanceof LivingEntity && acquired instanceof LivingEntity)
         {
             LivingEntity livingAcquired = (LivingEntity)acquired;
-            com.craisinlord.morph.client.entity.EntityAcquisition ent = Morph.EntityTypes.ACQUISITION.create(mc.level);
+            com.craisinlord.morph.client.entity.EntityAcquisition ent = MorphNeoForge.EntityTypes.ACQUISITION.create(mc.level);
             if (ent != null) {
                 ent.setTargets((LivingEntity)origin, livingAcquired, msg.isMorphAcquisition);
                 mc.level.addEntity(ent);
@@ -65,23 +65,23 @@ public class ClientPayloadHandler {
 
     public static void handlePacketUpdateMorph(PacketUpdateMorph msg, PacketContext context) {
         MorphVariant variant = MorphVariant.createFromNBT(msg.nbt);
-        Morph.eventHandlerClient.updateMorph(variant);
+        MorphNeoForge.eventHandlerClient.updateMorph(variant);
     }
 
     public static void handlePacketUpdateBiomassValue(PacketUpdateBiomassValue msg, PacketContext context) {
-        Morph.eventHandlerClient.morphData.biomass = msg.value;
-        Morph.eventHandlerClient.hudHandler.updateBiomass(Morph.eventHandlerClient.morphData);
+        MorphNeoForge.eventHandlerClient.morphData.biomass = msg.value;
+        MorphNeoForge.eventHandlerClient.hudHandler.updateBiomass(MorphNeoForge.eventHandlerClient.morphData);
     }
 
     public static void handlePacketUpdateBiomassUpgrades(PacketUpdateBiomassUpgrades msg, PacketContext context) {
-        Morph.eventHandlerClient.morphData.upgrades = msg.upgrades;
-        Morph.eventHandlerClient.hudHandler.updateBiomass(Morph.eventHandlerClient.morphData);
+        MorphNeoForge.eventHandlerClient.morphData.upgrades = msg.upgrades;
+        MorphNeoForge.eventHandlerClient.hudHandler.updateBiomass(MorphNeoForge.eventHandlerClient.morphData);
     }
 
     public static void handlePacketPlayerData(PacketPlayerData msg, PacketContext context) {
         PlayerMorphData playerMorphData = new PlayerMorphData();
         playerMorphData.read(msg.nbt);
-        Morph.eventHandlerClient.setPlayerMorphData(playerMorphData);
+        MorphNeoForge.eventHandlerClient.setPlayerMorphData(playerMorphData);
     }
 
     public static void handlePacketOpenGenerator(PacketOpenGenerator msg, PacketContext context) {
@@ -116,8 +116,4 @@ public class ClientPayloadHandler {
         }
     }
 
-    public static void registerConfigScreen(net.neoforged.fml.ModContainer modContainer) {
-        modContainer.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
-            (mc, parent) -> new com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs(parent));
-    }
 }
