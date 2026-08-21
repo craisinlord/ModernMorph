@@ -9,7 +9,6 @@ import com.craisinlord.morph.api.morph.MorphVariant;
 import com.craisinlord.morph.client.entity.EntityBiomassAbility;
 import com.craisinlord.morph.client.render.MorphRenderHandler;
 import com.craisinlord.morph.Morph;
-import com.craisinlord.morph.common.packet.PacketInvalidateClientHealth;
 import com.craisinlord.morph.mixin.EntityInvokerMixin;
 import com.craisinlord.morph.mixin.LivingEntityInvokerMixin;
 import net.minecraft.world.level.block.state.BlockState;

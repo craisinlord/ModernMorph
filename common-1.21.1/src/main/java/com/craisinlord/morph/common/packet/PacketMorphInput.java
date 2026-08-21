@@ -65,7 +65,7 @@ public class PacketMorphInput extends AbstractPacket
                         {
                             MorphHandler.INSTANCE.getSaveData().setDirty();
 
-                            Morph.channel.sendTo(new PacketUpdateMorph(morph.write(new CompoundTag())), (net.minecraft.server.level.ServerPlayer)context.player());
+                            Morph.syncPacketSender.sendUpdateMorph(morph.write(new CompoundTag()), (net.minecraft.server.level.ServerPlayer)context.player());
                         }
                     }
                     else

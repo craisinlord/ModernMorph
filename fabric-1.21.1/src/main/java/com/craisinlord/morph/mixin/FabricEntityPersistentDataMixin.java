@@ -39,8 +39,9 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
         this.morph$dropCapture = dropCapture;
     }
 
-    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void morph$writePersistentData(CompoundTag tag, CallbackInfo ci)
+    // addAdditionalSaveData is abstract so cant inject it, saveWithoutId works tho
+    @Inject(method = "saveWithoutId", at = @At("RETURN"))
+    private void morph$writePersistentData(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir)
     {
         if (morph$persistentData != null && !morph$persistentData.isEmpty())
         {
@@ -48,7 +49,7 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
         }
     }
 
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    @Inject(method = "load", at = @At("TAIL"))
     private void morph$readPersistentData(CompoundTag tag, CallbackInfo ci)
     {
         if (tag.contains("MorphPersistentData"))

@@ -48,6 +48,33 @@ public class MorphNeoForge
         Morph.acquisitionAnimationSender = (originId, acquiredId, isMorphAcquisition, trackingAnchor) ->
                 Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketAcquisition(originId, acquiredId, isMorphAcquisition), trackingAnchor);
 
+        Morph.syncPacketSender = new Morph.SyncPacketSender()
+        {
+            @Override
+            public void sendUpdateMorph(net.minecraft.nbt.CompoundTag variantNbt, net.minecraft.server.level.ServerPlayer player)
+            {
+                Morph.channel.sendTo(new PacketUpdateMorph(variantNbt), player);
+            }
+
+            @Override
+            public void sendMorphInfoToTracking(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.world.entity.LivingEntity trackingAnchor)
+            {
+                Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketMorphInfo(entityId, infoNbt), trackingAnchor);
+            }
+
+            @Override
+            public void sendMorphInfoTo(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.server.level.ServerPlayer target)
+            {
+                Morph.channel.sendTo(new PacketMorphInfo(entityId, infoNbt), target);
+            }
+
+            @Override
+            public void sendUpdateBiomassValue(double biomass, net.minecraft.server.level.ServerPlayer player)
+            {
+                Morph.channel.sendTo(new PacketUpdateBiomassValue(biomass), player);
+            }
+        };
+
         Morph.init();
 
         Sounds.REGISTRY.register(bus);

@@ -20,6 +20,19 @@ public final class Morph
 
     public static AcquisitionAnimationSender acquisitionAnimationSender;
 
+    public interface SyncPacketSender
+    {
+        void sendUpdateMorph(net.minecraft.nbt.CompoundTag variantNbt, net.minecraft.server.level.ServerPlayer player);
+
+        void sendMorphInfoToTracking(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.world.entity.LivingEntity trackingAnchor);
+
+        void sendMorphInfoTo(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.server.level.ServerPlayer target);
+
+        void sendUpdateBiomassValue(double biomass, net.minecraft.server.level.ServerPlayer player);
+    }
+
+    public static SyncPacketSender syncPacketSender;
+
     public static void init()
     {
         if(!ResourceHandler.setupEnv())

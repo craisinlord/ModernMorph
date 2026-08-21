@@ -28,9 +28,6 @@ import com.craisinlord.morph.common.mode.MorphModeType;
 import com.craisinlord.morph.common.morph.nbt.NbtHandler;
 import com.craisinlord.morph.common.morph.save.MorphSavedData;
 import com.craisinlord.morph.common.morph.save.PlayerMorphData;
-import com.craisinlord.morph.common.packet.PacketMorphInfo;
-import com.craisinlord.morph.common.packet.PacketUpdateBiomassValue;
-import com.craisinlord.morph.common.packet.PacketUpdateMorph;
 import com.craisinlord.morph.mixin.AbstractHorseEntityInvokerMixin;
 import com.craisinlord.morph.mixin.LlamaEntityInvokerMixin;
 import net.minecraft.world.level.block.Block;
@@ -378,7 +375,7 @@ public final class MorphHandler implements IApi
 
             MorphVariant parentVariant = playerMorphData.addVariant(variant);
 
-            Morph.channel.sendTo(new PacketUpdateMorph(parentVariant.write(new CompoundTag())), player);
+            Morph.syncPacketSender.sendUpdateMorph(parentVariant.write(new CompoundTag()), player);
 
             saveData.setDirty();
 
@@ -396,7 +393,7 @@ public final class MorphHandler implements IApi
 
         info.setNextState(new MorphState(variant, player), Math.max(1, currentMode.getMorphingDuration(player)));
 
-        Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketMorphInfo(player.getId(), info.write(new CompoundTag())), player);
+        Morph.syncPacketSender.sendMorphInfoToTracking(player.getId(), info.write(new CompoundTag()), player);
 
         return true;
     }
@@ -547,7 +544,7 @@ public final class MorphHandler implements IApi
         playerMorphData.biomass = value;
         saveData.setDirty();
 
-        Morph.channel.sendTo(new PacketUpdateBiomassValue(playerMorphData.biomass), player);
+        Morph.syncPacketSender.sendUpdateBiomassValue(playerMorphData.biomass, player);
     }
 
     public void addBiomassAmount(ServerPlayer player, double value)
@@ -563,7 +560,7 @@ public final class MorphHandler implements IApi
 
         saveData.setDirty();
 
-        Morph.channel.sendTo(new PacketUpdateBiomassValue(playerMorphData.biomass), player);
+        Morph.syncPacketSender.sendUpdateBiomassValue(playerMorphData.biomass, player);
     }
 
     //TODO a use biomass function
