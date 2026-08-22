@@ -1,4 +1,4 @@
-package com.craisinlord.morph.common.core;
+package com.craisinlord.morph.neoforge;
 
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.api.morph.MorphVariant;
@@ -31,7 +31,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-public class EventHandlerServer
+public class NeoForgeEventHandlerServer
 {
 
     @SubscribeEvent

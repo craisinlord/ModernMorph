@@ -1,4 +1,4 @@
-package com.craisinlord.morph.client.core;
+package com.craisinlord.morph.neoforge;
 
 import com.craisinlord.morph.Constants;
 
@@ -26,7 +26,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public class EventHandlerClient
+public class NeoForgeEventHandlerClient
 {
     public PlayerMorphData morphData;
     public HudHandler hudHandler;

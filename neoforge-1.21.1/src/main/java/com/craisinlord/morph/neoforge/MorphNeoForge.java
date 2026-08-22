@@ -6,13 +6,11 @@ import com.craisinlord.morph.api.MorphApi;
 import com.craisinlord.morph.api.mob.MobData;
 import com.craisinlord.morph.api.mob.trait.Trait;
 import com.craisinlord.morph.client.config.ConfigClient;
-import com.craisinlord.morph.client.core.EventHandlerClient;
 import com.craisinlord.morph.client.core.KeyBinds;
 import com.craisinlord.morph.client.entity.EntityAcquisition;
 import com.craisinlord.morph.client.entity.EntityBiomassAbility;
 import com.craisinlord.morph.client.render.RenderEntityAcquisition;
 import com.craisinlord.morph.client.render.RenderEntityBiomassAbility;
-import com.craisinlord.morph.common.core.EventHandlerServer;
 import com.craisinlord.morph.common.mob.MobDataHandler;
 import com.craisinlord.morph.common.mob.TraitHandler;
 import com.craisinlord.morph.common.morph.MorphHandler;
@@ -38,8 +36,8 @@ import java.util.function.BiConsumer;
 public class MorphNeoForge
 {
     public static ConfigClient configClient;
-    public static EventHandlerClient eventHandlerClient;
-    public static EventHandlerServer eventHandlerServer;
+    public static NeoForgeEventHandlerClient eventHandlerClient;
+    public static NeoForgeEventHandlerServer eventHandlerServer;
 
     public MorphNeoForge(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
     {
@@ -84,7 +82,7 @@ public class MorphNeoForge
         bus.addListener(this::processIMC);
         bus.addListener(this::finishLoading);
 
-        NeoForge.EVENT_BUS.register(eventHandlerServer = new EventHandlerServer());
+        NeoForge.EVENT_BUS.register(eventHandlerServer = new NeoForgeEventHandlerServer());
 
         MorphApi.setApiImpl(MorphHandler.INSTANCE);
 
@@ -111,7 +109,7 @@ public class MorphNeoForge
             bus.addListener(MorphNeoForge.EntityTypes::onEntityTypeRegistry);
             bus.addListener(this::onClientSetup);
             bus.addListener(this::onRegisterRenderers);
-            NeoForge.EVENT_BUS.register(eventHandlerClient = new EventHandlerClient());
+            NeoForge.EVENT_BUS.register(eventHandlerClient = new NeoForgeEventHandlerClient());
             KeyBinds.init();
 
             NeoForgeConfigScreen.register(modContainer);

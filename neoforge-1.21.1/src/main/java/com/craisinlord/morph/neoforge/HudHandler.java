@@ -1,6 +1,7 @@
-package com.craisinlord.morph.client.core;
+package com.craisinlord.morph.neoforge;
 
 import com.craisinlord.morph.Constants;
+import com.craisinlord.morph.client.core.KeyBinds;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.systems.RenderSystem;
