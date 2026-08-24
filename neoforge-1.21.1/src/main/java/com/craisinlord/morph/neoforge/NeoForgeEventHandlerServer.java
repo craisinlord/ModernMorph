@@ -1,27 +1,11 @@
 package com.craisinlord.morph.neoforge;
 
-import com.craisinlord.morph.api.morph.MorphInfo;
-import com.craisinlord.morph.api.morph.MorphVariant;
-import com.craisinlord.morph.Morph;
-import com.craisinlord.morph.common.biomass.BiomassUpgradeHandler;
-import com.craisinlord.morph.common.command.CommandMorph;
-import com.craisinlord.morph.common.morph.MorphHandler;
-import com.craisinlord.morph.common.morph.MorphInfoImpl;
-import com.craisinlord.morph.common.morph.save.MorphSavedData;
-import com.craisinlord.morph.common.packet.PacketPlayerData;
-import com.craisinlord.morph.common.packet.PacketSessionSync;
-import net.minecraft.world.entity.Entity;
+import com.craisinlord.morph.common.core.ServerEventHandlerImpl;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.level.Level;
-import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -31,14 +15,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-public class NeoForgeEventHandlerServer
+public class NeoForgeEventHandlerServer extends ServerEventHandlerImpl
 {
-
     @SubscribeEvent
     public void onEntityJoinWorld(EntityJoinLevelEvent event)
     {
-        //We're trying to add a morph entity to the world, cancel this event
-        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity()))
+        if(shouldCancelEntityJoin(event.getEntity()))
         {
             event.setCanceled(true);
         }
@@ -47,14 +29,7 @@ public class NeoForgeEventHandlerServer
     @SubscribeEvent
     public void onLivingAttacked(LivingIncomingDamageEvent event)
     {
-        //The entity attacking is a morph. Cancel the event.
-        if(MorphHandler.INSTANCE.isMorphGhost(event.getSource().getDirectEntity()))
-        {
-            event.setCanceled(true);
-        }
-
-        //The entity getting hurt is a morph. Cancel the event.
-        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity())) // Do not cancel if it's from a kill command
+        if(shouldCancelDamage(event.getSource().getDirectEntity(), event.getEntity()))
         {
             event.setCanceled(true);
         }
@@ -63,83 +38,67 @@ public class NeoForgeEventHandlerServer
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event)
     {
-        //The entity dying is a morph. Cancel the event.
-        if(MorphHandler.INSTANCE.isMorphGhost(event.getEntity()))
+        if(onLivingDeath(event.getEntity(), event.getSource()))
         {
             event.setCanceled(true);
-            return;
-        }
-
-        if(!event.getEntity().level().isClientSide && event.getSource().getEntity() instanceof ServerPlayer source && !(source instanceof FakePlayer) && !source.isRemoved() && event.getEntity().getId() > 0)
-        {
-            MorphHandler.INSTANCE.handleMurderEvent((ServerPlayer)event.getSource().getEntity(), event.getEntity());
         }
     }
 
     @SubscribeEvent
     public void onEntityDimensions(net.neoforged.neoforge.event.entity.EntityEvent.Size event)
     {
-        if(event.getEntity() instanceof Player && !event.getEntity().isRemoved() && event.getEntity().getId() > 0 && event.getEntity().tickCount >= 0)
+        EntityDimensions morphed = getMorphedDimensions(event.getEntity());
+        if(morphed != null)
         {
-            MorphInfo info = MorphHandler.INSTANCE.getMorphInfo((Player)event.getEntity());
-            if(info.isMorphed())
-            {
-                event.setNewSize(info.getMorphSize(1F));
-            }
+            event.setNewSize(morphed);
         }
     }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event)
     {
-        if(!event.getEntity().isRemoved())
+        if(event.getEntity() instanceof ServerPlayer serverPlayer)
         {
-            MorphHandler.INSTANCE.getMorphInfo(event.getEntity()).tick();
+            onPlayerTick(serverPlayer);
         }
     }
-
-    // onPlayerTick was previously broken; player ticking is handled by MorphInfoImpl's tick() called from other events.
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event)
     {
-        if(!(event.getEntity().getServer().isSingleplayer() && event.getEntity().getGameProfile().getName().equals(event.getEntity().getServer().getSingleplayerProfile().getName()))) //if the player is not the client in singleplayer
-        {
-            Morph.channel.sendTo(new PacketSessionSync(BiomassUpgradeHandler.BIOMASS_UPGRADES.values()), (ServerPlayer)event.getEntity());
-        }
-        Morph.channel.sendTo(new PacketPlayerData(MorphHandler.INSTANCE.getPlayerMorphData(event.getEntity()).write(new CompoundTag())), (ServerPlayer)event.getEntity());
+        onPlayerLogin((ServerPlayer)event.getEntity());
     }
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event)
     {
-        MorphHandler.INSTANCE.getMorphInfo(event.getEntity()).read(MorphHandler.INSTANCE.getMorphInfo(event.getOriginal()).write(new CompoundTag()));
+        onPlayerClone(event.getEntity(), event.getOriginal());
     }
 
     @SubscribeEvent
     public void onWorldLoad(LevelEvent.Load event)
     {
-        if(!event.getLevel().isClientSide() && event.getLevel() instanceof ServerLevel serverLevel && serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD))
+        if(!event.getLevel().isClientSide() && event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)
         {
-            MorphHandler.INSTANCE.setSaveData(serverLevel.getDataStorage().computeIfAbsent(new net.minecraft.world.level.saveddata.SavedData.Factory<>(MorphSavedData::new, MorphSavedData::load, null), MorphSavedData.ID));
+            onWorldLoad(serverLevel);
         }
     }
 
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event)
     {
-        CommandMorph.register(event.getDispatcher());
+        registerCommands(event.getDispatcher());
     }
 
     @SubscribeEvent
     public void onServerAboutToStart(ServerAboutToStartEvent event) //do this early so we do it before the server loads our Level save.
     {
-        BiomassUpgradeHandler.loadBiomassUpgrades();
+        onServerAboutToStart();
     }
 
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event)
     {
-        MorphHandler.INSTANCE.setSaveData(null);
+        onServerStopped();
     }
 }
