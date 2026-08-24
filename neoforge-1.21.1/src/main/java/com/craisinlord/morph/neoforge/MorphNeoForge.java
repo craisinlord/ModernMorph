@@ -35,43 +35,12 @@ import java.util.function.BiConsumer;
 @Mod(Constants.MOD_ID)
 public class MorphNeoForge
 {
-    public static ConfigClient configClient;
     public static NeoForgeEventHandlerClient eventHandlerClient;
     public static NeoForgeEventHandlerServer eventHandlerServer;
 
     public MorphNeoForge(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer modContainer)
     {
         NeoForgeNetworkTransport.setModEventBus(bus);
-
-        Morph.acquisitionAnimationSender = (originId, acquiredId, isMorphAcquisition, trackingAnchor) ->
-                Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketAcquisition(originId, acquiredId, isMorphAcquisition), trackingAnchor);
-
-        Morph.syncPacketSender = new Morph.SyncPacketSender()
-        {
-            @Override
-            public void sendUpdateMorph(net.minecraft.nbt.CompoundTag variantNbt, net.minecraft.server.level.ServerPlayer player)
-            {
-                Morph.channel.sendTo(new PacketUpdateMorph(variantNbt), player);
-            }
-
-            @Override
-            public void sendMorphInfoToTracking(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.world.entity.LivingEntity trackingAnchor)
-            {
-                Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketMorphInfo(entityId, infoNbt), trackingAnchor);
-            }
-
-            @Override
-            public void sendMorphInfoTo(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.server.level.ServerPlayer target)
-            {
-                Morph.channel.sendTo(new PacketMorphInfo(entityId, infoNbt), target);
-            }
-
-            @Override
-            public void sendUpdateBiomassValue(double biomass, net.minecraft.server.level.ServerPlayer player)
-            {
-                Morph.channel.sendTo(new PacketUpdateBiomassValue(biomass), player);
-            }
-        };
 
         Morph.init();
 
@@ -105,15 +74,23 @@ public class MorphNeoForge
         Morph.channel.register();
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            configClient = new ConfigClient().init();
+            Morph.configClient = new ConfigClient().init();
             bus.addListener(MorphNeoForge.EntityTypes::onEntityTypeRegistry);
             bus.addListener(this::onClientSetup);
             bus.addListener(this::onRegisterRenderers);
+            bus.addListener(this::onRegisterKeyMappings);
             NeoForge.EVENT_BUS.register(eventHandlerClient = new NeoForgeEventHandlerClient());
+            Morph.clientEventHandler = eventHandlerClient;
             KeyBinds.init();
 
             NeoForgeConfigScreen.register(modContainer);
         }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void onRegisterKeyMappings(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event)
+    {
+        com.craisinlord.morph.ichunutil.client.key.KeyBind.KEY_MAPPINGS.forEach(event::register);
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event)
@@ -274,12 +251,14 @@ public class MorphNeoForge
                         .build("acquisition");
                 event.register(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "acquisition"), () -> acq);
                 ACQUISITION = acq;
+                Morph.acquisitionEntityType = acq;
 
                 EntityType<EntityBiomassAbility> bio = EntityType.Builder.<EntityBiomassAbility>of(EntityBiomassAbility::new, MobCategory.MISC)
                         .sized(0.1F, 0.1F)
                         .build("biomass_ability");
                 event.register(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "biomass_ability"), () -> bio);
                 BIOMASS_ABILITY = bio;
+                Morph.biomassAbilityEntityType = bio;
             }
         }
     }

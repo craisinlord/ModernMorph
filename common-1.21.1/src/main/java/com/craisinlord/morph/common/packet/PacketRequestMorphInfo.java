@@ -40,7 +40,7 @@ public class PacketRequestMorphInfo extends AbstractPacket
             Player player = sender.getServer().getPlayerList().getPlayer(playerId);
             if(player != null && !player.isRemoved())
             {
-                Morph.syncPacketSender.sendMorphInfoTo(player.getId(), MorphHandler.INSTANCE.getMorphInfo(player).write(new CompoundTag()), sender);
+                Morph.channel.sendTo(new PacketMorphInfo(player.getId(), MorphHandler.INSTANCE.getMorphInfo(player).write(new CompoundTag())), sender);
             }
         });
     }

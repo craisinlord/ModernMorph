@@ -1,37 +1,42 @@
 package com.craisinlord.morph;
 
+import com.craisinlord.morph.client.config.ConfigClient;
+import com.craisinlord.morph.client.entity.EntityAcquisition;
+import com.craisinlord.morph.client.entity.EntityBiomassAbility;
 import com.craisinlord.morph.common.config.ConfigServer;
 import com.craisinlord.morph.common.morph.save.PlayerMorphData;
 import com.craisinlord.morph.common.resource.ResourceHandler;
 import com.craisinlord.morph.ichunutil.common.network.PacketChannel;
 import com.craisinlord.morph.platform.PlatformHelper;
+import net.minecraft.world.entity.EntityType;
 
 public final class Morph
 {
     public static ConfigServer configServer;
+    public static ConfigClient configClient;
     public static PacketChannel channel;
+
+    public static EntityType<EntityAcquisition> acquisitionEntityType;
+    public static EntityType<EntityBiomassAbility> biomassAbilityEntityType;
 
     public static PlayerMorphData clientPlayerMorphData;
 
-    public interface AcquisitionAnimationSender
+    public interface ClientEventHandler
     {
-        void send(int originId, int acquiredId, boolean isMorphAcquisition, net.minecraft.world.entity.Entity trackingAnchor);
+        PlayerMorphData getMorphData();
+
+        com.craisinlord.morph.client.hud.HudHandler getHudHandler();
+
+        void updateMorph(com.craisinlord.morph.api.morph.MorphVariant variant);
+
+        void setPlayerMorphData(PlayerMorphData playerMorphData);
+
+        void updateBiomassHud();
+
+        void handleInput(com.craisinlord.morph.ichunutil.client.key.KeyBind keyBind, boolean isReleased);
     }
 
-    public static AcquisitionAnimationSender acquisitionAnimationSender;
-
-    public interface SyncPacketSender
-    {
-        void sendUpdateMorph(net.minecraft.nbt.CompoundTag variantNbt, net.minecraft.server.level.ServerPlayer player);
-
-        void sendMorphInfoToTracking(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.world.entity.LivingEntity trackingAnchor);
-
-        void sendMorphInfoTo(int entityId, net.minecraft.nbt.CompoundTag infoNbt, net.minecraft.server.level.ServerPlayer target);
-
-        void sendUpdateBiomassValue(double biomass, net.minecraft.server.level.ServerPlayer player);
-    }
-
-    public static SyncPacketSender syncPacketSender;
+    public static ClientEventHandler clientEventHandler;
 
     public static void init()
     {

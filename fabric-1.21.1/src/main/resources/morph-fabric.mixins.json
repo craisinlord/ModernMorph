@@ -8,6 +8,8 @@
     "FabricEntityPersistentDataMixin"
   ],
   "client": [
+    "FabricMouseInputMixin",
+    "FabricPlayerRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

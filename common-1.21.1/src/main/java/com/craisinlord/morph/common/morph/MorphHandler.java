@@ -225,7 +225,7 @@ public final class MorphHandler implements IApi
     @Override
     public void spawnAnimation(Player player, LivingEntity living, boolean isMorphAcquisition)
     {
-        Morph.acquisitionAnimationSender.send(player.getId(), living.getId(), isMorphAcquisition, player);
+        Morph.channel.sendToPlayersTrackingEntityAndSelf(new com.craisinlord.morph.common.packet.PacketAcquisition(player.getId(), living.getId(), isMorphAcquisition), player);
     }
 
     //Morph overrides
@@ -375,7 +375,7 @@ public final class MorphHandler implements IApi
 
             MorphVariant parentVariant = playerMorphData.addVariant(variant);
 
-            Morph.syncPacketSender.sendUpdateMorph(parentVariant.write(new CompoundTag()), player);
+            Morph.channel.sendTo(new com.craisinlord.morph.common.packet.PacketUpdateMorph(parentVariant.write(new CompoundTag())), player);
 
             saveData.setDirty();
 
@@ -393,7 +393,7 @@ public final class MorphHandler implements IApi
 
         info.setNextState(new MorphState(variant, player), Math.max(1, currentMode.getMorphingDuration(player)));
 
-        Morph.syncPacketSender.sendMorphInfoToTracking(player.getId(), info.write(new CompoundTag()), player);
+        Morph.channel.sendToPlayersTrackingEntityAndSelf(new com.craisinlord.morph.common.packet.PacketMorphInfo(player.getId(), info.write(new CompoundTag())), player);
 
         return true;
     }
@@ -544,7 +544,7 @@ public final class MorphHandler implements IApi
         playerMorphData.biomass = value;
         saveData.setDirty();
 
-        Morph.syncPacketSender.sendUpdateBiomassValue(playerMorphData.biomass, player);
+        Morph.channel.sendTo(new com.craisinlord.morph.common.packet.PacketUpdateBiomassValue(playerMorphData.biomass), player);
     }
 
     public void addBiomassAmount(ServerPlayer player, double value)
@@ -560,7 +560,7 @@ public final class MorphHandler implements IApi
 
         saveData.setDirty();
 
-        Morph.syncPacketSender.sendUpdateBiomassValue(playerMorphData.biomass, player);
+        Morph.channel.sendTo(new com.craisinlord.morph.common.packet.PacketUpdateBiomassValue(playerMorphData.biomass), player);
     }
 
     //TODO a use biomass function
