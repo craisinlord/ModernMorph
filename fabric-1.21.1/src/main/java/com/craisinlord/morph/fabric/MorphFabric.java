@@ -38,5 +38,7 @@ public class MorphFabric implements ModInitializer {
                 PacketAbility.class
         );
         Morph.channel.register();
+
+        new FabricEventHandlerServer().register();
     }
 }

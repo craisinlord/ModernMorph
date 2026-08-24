@@ -80,6 +80,6 @@ public class FabricPlatformHelper implements PlatformHelper {
 
     @Override
     public com.craisinlord.morph.api.morph.MorphInfo getMorphInfo(net.minecraft.world.entity.player.Player player) {
-        throw new UnsupportedOperationException("MorphInfo storage isn't wired up on Fabric yet - MorphInfoImpl needs to move to common first (Phase 6/7 of the migration)");
+        return ((PersistentDataHolder) player).morph$getMorphInfo();
     }
 }

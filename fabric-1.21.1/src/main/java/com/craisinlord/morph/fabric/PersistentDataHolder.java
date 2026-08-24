@@ -13,4 +13,9 @@ public interface PersistentDataHolder
     {
         throw new UnsupportedOperationException("morph$setDropCapture is only implemented on LivingEntity");
     }
+
+    default com.craisinlord.morph.api.morph.MorphInfo morph$getMorphInfo()
+    {
+        throw new UnsupportedOperationException("morph$getMorphInfo is only implemented on Player");
+    }
 }

@@ -1,9 +1,12 @@
 package com.craisinlord.morph.mixin;
 
+import com.craisinlord.morph.api.morph.MorphInfo;
+import com.craisinlord.morph.common.morph.MorphInfoImpl;
 import com.craisinlord.morph.fabric.PersistentDataHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -23,6 +26,9 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
     @Unique
     private Collection<ItemEntity> morph$dropCapture;
 
+    @Unique
+    private MorphInfo morph$morphInfo;
+
     @Override
     public CompoundTag morph$getPersistentData()
     {
@@ -39,6 +45,16 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
         this.morph$dropCapture = dropCapture;
     }
 
+    @Override
+    public MorphInfo morph$getMorphInfo()
+    {
+        if (morph$morphInfo == null)
+        {
+            morph$morphInfo = new MorphInfoImpl((Player)(Object)this);
+        }
+        return morph$morphInfo;
+    }
+
     // addAdditionalSaveData is abstract so cant inject it, saveWithoutId works tho
     @Inject(method = "saveWithoutId", at = @At("RETURN"))
     private void morph$writePersistentData(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir)
@@ -46,6 +62,10 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
         if (morph$persistentData != null && !morph$persistentData.isEmpty())
         {
             tag.put("MorphPersistentData", morph$persistentData);
+        }
+        if (morph$morphInfo != null)
+        {
+            tag.put("MorphInfo", morph$morphInfo.write(new CompoundTag()));
         }
     }
 
@@ -55,6 +75,12 @@ public abstract class FabricEntityPersistentDataMixin implements PersistentDataH
         if (tag.contains("MorphPersistentData"))
         {
             morph$persistentData = tag.getCompound("MorphPersistentData");
+        }
+        if (tag.contains("MorphInfo") && (Object)this instanceof Player player)
+        {
+            MorphInfoImpl info = new MorphInfoImpl(player);
+            info.read(tag.getCompound("MorphInfo"));
+            morph$morphInfo = info;
         }
     }
 
