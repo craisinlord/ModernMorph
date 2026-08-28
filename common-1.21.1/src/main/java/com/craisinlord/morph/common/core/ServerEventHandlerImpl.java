@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -46,19 +45,6 @@ public class ServerEventHandlerImpl
             MorphHandler.INSTANCE.handleMurderEvent(killer, entity);
         }
         return false;
-    }
-
-    public EntityDimensions getMorphedDimensions(Entity entity)
-    {
-        if(entity instanceof Player player && !entity.isRemoved() && entity.getId() > 0 && entity.tickCount >= 0)
-        {
-            MorphInfo info = MorphHandler.INSTANCE.getMorphInfo(player);
-            if(info.isMorphed())
-            {
-                return info.getMorphSize(1F);
-            }
-        }
-        return null;
     }
 
     public void onPlayerTick(ServerPlayer player)

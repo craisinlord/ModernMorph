@@ -6,7 +6,6 @@
   "refmap": "morph.mixins.refmap.json",
   "mixins": [
     "FabricEntityPersistentDataMixin",
-    "FabricEntityDimensionsMixin",
     "FabricServerLevelAddEntityMixin"
   ],
   "client": [

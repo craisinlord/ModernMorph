@@ -4,13 +4,9 @@
   "package": "com.craisinlord.morph.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "EntityMixin",
-    "LivingEntityMixin",
-    "PlayerEntityMixin"
   ],
   "client": [
     "ForgeIngameGuiMixin",
-    "ModelRendererMixin",
     "PlayerRendererMixin"
   ],
   "injectors": {

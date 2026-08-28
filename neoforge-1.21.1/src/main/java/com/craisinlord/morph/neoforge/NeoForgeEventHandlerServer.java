@@ -1,8 +1,6 @@
 package com.craisinlord.morph.neoforge;
 
 import com.craisinlord.morph.common.core.ServerEventHandlerImpl;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -41,16 +39,6 @@ public class NeoForgeEventHandlerServer extends ServerEventHandlerImpl
         if(onLivingDeath(event.getEntity(), event.getSource()))
         {
             event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public void onEntityDimensions(net.neoforged.neoforge.event.entity.EntityEvent.Size event)
-    {
-        EntityDimensions morphed = getMorphedDimensions(event.getEntity());
-        if(morphed != null)
-        {
-            event.setNewSize(morphed);
         }
     }
 
