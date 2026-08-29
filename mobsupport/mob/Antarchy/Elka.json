@@ -1,0 +1,10 @@
+{
+  "forEntity": "antarchy:elka",
+  "traits": [
+    {
+      "type": "abilityRoar",
+      "cooldown": 100,
+      "slot": 1
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "forEntity": "antarchy:alpha_mantis",
+  "traits": [
+    { "type": "traitHostile" },
+    { "type": "traitFallNegate" },
+    {
+      "type": "abilityFlightFlap",
+      "resetVerticalVelocity": true,
+      "velocityAdded": 0.5,
+      "flapLimit": 6,
+      "slowdownInWater": true
+    },
+    {
+      "type": "abilityAreaDamage",
+      "radius": 3.0,
+      "damage": 6.0,
+      "knockback": 0.6,
+      "cooldown": 15,
+      "soundEventId": "antarchy:mantis_attack1",
+      "slot": 1
+    },
+    {
+      "type": "abilitySummonMob",
+      "mobEntityId": "antarchy:mantis",
+      "count": 2,
+      "spawnRadius": 3.0,
+      "cooldown": 600,
+      "slot": 2
+    }
+  ]
+}

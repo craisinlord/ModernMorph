@@ -1,0 +1,26 @@
+{
+  "forEntity": "antarchy:nightmare",
+  "traits": [
+    { "type": "traitHostile" },
+    { "type": "traitImmunityFire" },
+    { "type": "abilityFlight", "slowdownInWater": true },
+    {
+      "type": "abilityRoar",
+      "cooldown": 400,
+      "animControllerName": "special_controller",
+      "animName": "roar",
+      "soundEventId": "antarchy:nightmare_roar",
+      "slot": 1
+    },
+    {
+      "type": "abilityPortalTeleport",
+      "portalEntityId": "antarchy:nightmare_portal",
+      "distance": 24.0,
+      "cooldown": 300,
+      "animControllerName": "special_controller",
+      "enterAnimName": "portal_enter",
+      "exitAnimName": "portal_out",
+      "slot": 2
+    }
+  ]
+}

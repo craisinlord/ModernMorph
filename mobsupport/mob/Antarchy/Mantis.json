@@ -1,0 +1,23 @@
+{
+  "forEntity": "antarchy:mantis",
+  "traits": [
+    { "type": "traitHostile" },
+    { "type": "traitFallNegate" },
+    {
+      "type": "abilityFlightFlap",
+      "resetVerticalVelocity": true,
+      "velocityAdded": 0.4,
+      "flapLimit": 6,
+      "slowdownInWater": true
+    },
+    {
+      "type": "abilityAreaDamage",
+      "radius": 2.5,
+      "damage": 4.0,
+      "knockback": 0.5,
+      "cooldown": 15,
+      "soundEventId": "antarchy:mantis_attack1",
+      "slot": 1
+    }
+  ]
+}

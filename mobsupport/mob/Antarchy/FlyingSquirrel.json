@@ -1,0 +1,12 @@
+{
+  "forEntity": "antarchy:flying_squirrel",
+  "traits": [
+    { "type": "traitFallNegate" },
+    { "type": "abilityClimb" },
+    {
+      "type": "abilitySlowFall",
+      "velocityMultiplier": 0.6,
+      "resetFallDistance": true
+    }
+  ]
+}

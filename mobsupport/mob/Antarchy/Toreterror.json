@@ -1,0 +1,46 @@
+{
+  "forEntity": "antarchy:toreterror",
+  "traits": [
+    { "type": "traitHostile" },
+    { "type": "traitFallNegate" },
+    {
+      "type": "abilityShootProjectile",
+      "projectileEntityId": "antarchy:water_bomb",
+      "velocity": 1.5,
+      "inaccuracy": 1.0,
+      "cooldown": 10,
+      "soundEventId": "antarchy:water_cannon_fire",
+      "slot": 1
+    },
+    {
+      "type": "abilitySpinAttack",
+      "enterTicks": 5,
+      "loopTicks": 30,
+      "exitTicks": 10,
+      "hitIntervalTicks": 5,
+      "radius": 2.5,
+      "damage": 5.0,
+      "cooldown": 60,
+      "animControllerName": "main_controller",
+      "enterAnimName": "spin_attack_start",
+      "loopAnimName": "spin_attack",
+      "exitAnimName": "spin_attack_end",
+      "soundEventId": "antarchy:toreterror_spin",
+      "slot": 2
+    },
+    {
+      "type": "abilityJumpSlam",
+      "jumpVelocityUp": 1.15,
+      "jumpVelocityForward": 0.6,
+      "slamRadius": 6.0,
+      "slamDamage": 8.0,
+      "slamKnockback": 1.2,
+      "cooldown": 100,
+      "animControllerName": "main_controller",
+      "jumpAnimName": "jump_attack",
+      "jumpSoundEventId": "antarchy:toreterror_jump_up",
+      "landSoundEventId": "antarchy:toreterror_jump_land",
+      "slot": 3
+    }
+  ]
+}
