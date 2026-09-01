@@ -19,7 +19,8 @@ public abstract class PlayerRendererMixin
     {
         if (player instanceof LocalPlayer localPlayer) {
             PlayerRenderer renderer = (PlayerRenderer) (Object) this;
-            if (com.craisinlord.morph.client.render.hand.HandHandler.instance != null && 
+            com.craisinlord.morph.client.render.hand.HandHandler.instance.updateLastMorphInfo();
+            if (com.craisinlord.morph.client.render.hand.HandHandler.instance != null &&
                 com.craisinlord.morph.client.render.hand.HandHandler.instance.renderInteractionHand(
                     renderer, stack, buffer, light, localPlayer, 
                     renderer.getModel().rightArm, renderer.getModel().rightSleeve)) {
@@ -33,7 +34,8 @@ public abstract class PlayerRendererMixin
     {
         if (player instanceof LocalPlayer localPlayer) {
             PlayerRenderer renderer = (PlayerRenderer) (Object) this;
-            if (com.craisinlord.morph.client.render.hand.HandHandler.instance != null && 
+            com.craisinlord.morph.client.render.hand.HandHandler.instance.updateLastMorphInfo();
+            if (com.craisinlord.morph.client.render.hand.HandHandler.instance != null &&
                 com.craisinlord.morph.client.render.hand.HandHandler.instance.renderInteractionHand(
                     renderer, stack, buffer, light, localPlayer, 
                     renderer.getModel().leftArm, renderer.getModel().leftSleeve)) {

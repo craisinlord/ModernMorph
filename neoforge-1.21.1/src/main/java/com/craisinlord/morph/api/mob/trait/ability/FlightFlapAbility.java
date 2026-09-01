@@ -165,6 +165,7 @@ public class FlightFlapAbility extends Ability<FlightFlapAbility>
         ability.velocityAdded = this.velocityAdded;
         ability.flapLimit = this.flapLimit;
         ability.slowdownInWater = this.slowdownInWater;
+        ability.slot = this.slot;
         return ability;
     }
 }

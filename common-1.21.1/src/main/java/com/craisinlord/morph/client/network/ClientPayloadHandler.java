@@ -116,4 +116,20 @@ public class ClientPayloadHandler {
         }
     }
 
+    public static void handlePacketTriggerAnimation(PacketTriggerAnimation msg, PacketContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+
+        Entity entity = mc.level.getEntity(msg.playerId);
+        if(entity instanceof Player player && !entity.isRemoved())
+        {
+            var info = MorphHandler.INSTANCE.getMorphInfo(player);
+            if(info.isMorphed())
+            {
+                LivingEntity livingInstance = info.nextState.getEntityInstance(mc.level, player);
+                com.craisinlord.morph.client.render.GeckoLibCompat.triggerAnimation(livingInstance, msg.controllerName, msg.animName);
+            }
+        }
+    }
+
 }

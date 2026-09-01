@@ -31,6 +31,25 @@ public class TraitHandler
         m.put("abilitySlowFall", SlowFallAbility.class);
         m.put("abilityTeleport", TeleportAbility.class);
         m.put("abilityFireball", FireballAbility.class);
+        m.put("abilityShootProjectile", ShootRegisteredProjectileAbility.class);
+        m.put("abilityGrapple", GrappleAbility.class);
+        m.put("abilityMeleeSweep", MeleeSweepAbility.class);
+        m.put("abilitySpinAttack", SpinAttackAbility.class);
+        m.put("abilityJumpSlam", JumpSlamAbility.class);
+        m.put("abilityWard", WardAbility.class);
+        m.put("abilityAreaDamage", AreaDamageAbility.class);
+        m.put("abilitySelfBuff", SelfBuffAbility.class);
+        m.put("abilityRoar", RoarAbility.class);
+        m.put("abilitySummonMob", SummonMobAbility.class);
+        m.put("abilitySelfDetonate", SelfDetonateAbility.class);
+        m.put("abilityLatch", LatchAbility.class);
+        m.put("abilityCurlUp", CurlUpAbility.class);
+        m.put("abilityPetrify", PetrifyAbility.class);
+        m.put("abilityDance", DanceAbility.class);
+        m.put("abilityPortalTeleport", PortalTeleportAbility.class);
+        m.put("abilityDash", DashAbility.class);
+        m.put("abilityBurrow", BurrowAbility.class);
+        m.put("abilityRide", RideAbility.class);
     });
 
     public static void registerTrait(String type, Class<? extends Trait> clz)

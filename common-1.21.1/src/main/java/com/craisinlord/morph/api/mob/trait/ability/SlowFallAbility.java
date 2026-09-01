@@ -77,6 +77,7 @@ public class SlowFallAbility extends Ability<SlowFallAbility>
         SlowFallAbility ability = new SlowFallAbility();
         ability.velocityMultiplier = this.velocityMultiplier;
         ability.resetFallDistance = this.resetFallDistance;
+        ability.slot = this.slot;
         return ability;
     }
 }

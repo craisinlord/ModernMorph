@@ -226,6 +226,16 @@ public class MorphRenderHandler
 
         public void renderTransitionState(Player player, MorphInfo info, PoseStack stack, MultiBufferSource buffer, int light, int overlay, float partialTick, float transitionProgress, float skinAlpha)
         {
+            LivingEntity prevCheck = info.prevState.getEntityInstance(player.level(), player);
+            LivingEntity nextCheck = info.nextState.getEntityInstance(player.level(), player);
+            if(GeckoLibCompat.isGeckoLibEntity(prevCheck) || GeckoLibCompat.isGeckoLibEntity(nextCheck))
+            {
+                MorphState state = transitionProgress < 0.5F ? info.prevState : info.nextState;
+                LivingEntity livingInstance = transitionProgress < 0.5F ? prevCheck : nextCheck;
+                renderLiving(state, livingInstance, stack, buffer, light, partialTick, Morph.configServer.biomassSkinWhilstInvisible);
+                return;
+            }
+
             if(transitionProgress <= 0F)
             {
                 if(prevModel == null)

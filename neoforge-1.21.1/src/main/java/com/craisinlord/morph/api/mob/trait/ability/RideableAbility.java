@@ -62,6 +62,7 @@ public class RideableAbility extends Ability<RideableAbility>
     {
         RideableAbility ability = new RideableAbility();
         ability.requiresSaddle = this.requiresSaddle;
+        ability.slot = this.slot;
         return ability;
     }
 

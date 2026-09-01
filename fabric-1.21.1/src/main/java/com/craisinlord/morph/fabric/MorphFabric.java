@@ -23,7 +23,7 @@ public class MorphFabric implements ModInitializer {
 
         MorphApi.setApiImpl(MorphHandler.INSTANCE);
 
-        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "2",
+        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "4",
                 PacketPlayerData.class,
                 PacketRequestMorphInfo.class,
                 PacketMorphInfo.class,
@@ -35,10 +35,13 @@ public class MorphFabric implements ModInitializer {
                 PacketUpdateBiomassUpgrades.class,
                 PacketInvalidateClientHealth.class,
                 PacketOpenGenerator.class,
-                PacketAbility.class
+                PacketAbility.class,
+                PacketTriggerAnimation.class
         );
         Morph.channel.register();
 
         new FabricEventHandlerServer().register();
+
+        com.craisinlord.morph.common.resource.ResourceHandler.loadResources();
     }
 }

@@ -52,6 +52,7 @@ public class MobEffectAttackAbility extends Ability<MobEffectAttackAbility>
     {
         MobEffectAttackAbility trait = new MobEffectAttackAbility();
         trait.MobEffectId = this.MobEffectId;
+        trait.slot = this.slot;
         return trait;
     }
 

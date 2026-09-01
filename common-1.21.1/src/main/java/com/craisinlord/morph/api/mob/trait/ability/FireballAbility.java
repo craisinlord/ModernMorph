@@ -68,6 +68,7 @@ public class FireballAbility extends Ability<FireballAbility>
         FireballAbility ability = new FireballAbility();
         ability.isLarge = this.isLarge;
         ability.cooldown = this.cooldown;
+        ability.slot = this.slot;
         return ability;
     }
 

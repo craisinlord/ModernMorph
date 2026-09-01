@@ -6,8 +6,7 @@
   "mixins": [
   ],
   "client": [
-    "ForgeIngameGuiMixin",
-    "PlayerRendererMixin"
+    "ForgeIngameGuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

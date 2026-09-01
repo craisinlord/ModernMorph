@@ -155,9 +155,15 @@ public class HudHandler {
                 || keyBind == KeyBinds.keyFavourite) {
             handleMorphInput(keyBind, isReleased);
         }
-        else if (keyBind == KeyBinds.keyAbility) {
+        else if (keyBind == KeyBinds.keyAbility || keyBind == KeyBinds.keyAbility2 || keyBind == KeyBinds.keyAbility3
+                || keyBind == KeyBinds.keyAbility4 || keyBind == KeyBinds.keyAbility5) {
             if(!showSelector && !showRadial) {
-                Morph.channel.sendToServer(new com.craisinlord.morph.common.packet.PacketAbility(!isReleased));
+                int slot = keyBind == KeyBinds.keyAbility ? 1
+                        : keyBind == KeyBinds.keyAbility2 ? 2
+                        : keyBind == KeyBinds.keyAbility3 ? 3
+                        : keyBind == KeyBinds.keyAbility4 ? 4
+                        : 5;
+                Morph.channel.sendToServer(new com.craisinlord.morph.common.packet.PacketAbility(!isReleased, slot));
             }
         }
         //TODO disabled because too many people asking stupid questions

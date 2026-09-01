@@ -76,6 +76,7 @@ public class TeleportAbility extends Ability<TeleportAbility>
     {
         TeleportAbility ability = new TeleportAbility();
         ability.distance = this.distance;
+        ability.slot = this.slot;
         return ability;
     }
 

@@ -13,24 +13,28 @@ import com.craisinlord.morph.platform.PacketContext;
 public class PacketAbility extends AbstractPacket
 {
     public boolean isDown;
+    public int slot;
 
     public PacketAbility() {}
 
-    public PacketAbility(boolean isDown)
+    public PacketAbility(boolean isDown, int slot)
     {
         this.isDown = isDown;
+        this.slot = slot;
     }
 
     @Override
     public void writeTo(FriendlyByteBuf buf)
     {
         buf.writeBoolean(isDown);
+        buf.writeVarInt(slot);
     }
 
     @Override
     public void readFrom(FriendlyByteBuf buf)
     {
         isDown = buf.readBoolean();
+        slot = buf.readVarInt();
     }
 
     @Override
@@ -48,7 +52,8 @@ public class PacketAbility extends AbstractPacket
                         if(trait.isAbility())
                         {
                             Ability<?> ability = (Ability<?>)trait;
-                            if(ability.isActive() && MorphApi.getApiImpl().canUseAbility(player, ability))
+                            int abilitySlot = ability.slot == null ? 1 : ability.slot;
+                            if(abilitySlot == slot && ability.isActive() && MorphApi.getApiImpl().canUseAbility(player, ability))
                             {
                                 ability.onAction(isDown);
                             }

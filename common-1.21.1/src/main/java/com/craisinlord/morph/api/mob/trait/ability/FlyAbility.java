@@ -74,6 +74,7 @@ public class FlyAbility extends Ability<FlyAbility>
     {
         FlyAbility ability = new FlyAbility();
         ability.slowdownInWater = this.slowdownInWater;
+        ability.slot = this.slot;
         return ability;
     }
 

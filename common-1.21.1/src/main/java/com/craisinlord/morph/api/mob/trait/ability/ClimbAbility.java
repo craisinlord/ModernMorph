@@ -36,6 +36,8 @@ public class ClimbAbility extends Ability<ClimbAbility>
     @Override
     public ClimbAbility copy()
     {
-        return new ClimbAbility();
+        ClimbAbility ability = new ClimbAbility();
+        ability.slot = this.slot;
+        return ability;
     }
 }

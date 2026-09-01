@@ -2,7 +2,9 @@ package com.craisinlord.morph.mixin;
 
 import com.craisinlord.morph.api.morph.MorphInfo;
 import com.craisinlord.morph.common.morph.MorphHandler;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvent;
@@ -15,6 +17,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin
 {
+    @Inject(method = "getDimensions", at = @At("HEAD"), cancellable = true)
+    private void morph$getDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir)
+    {
+        if (!((Object) this instanceof Player player)) return;
+
+        MorphInfo info = MorphHandler.INSTANCE.getMorphInfo(player);
+        if (info != null && info.isMorphed()) {
+            cir.setReturnValue(info.getActiveMorphSizeByPose(pose));
+        }
+    }
+
     @Inject(method = "getSoundVolume", at = @At("HEAD"), cancellable = true)
     protected void getSoundVolume(CallbackInfoReturnable<Float> cir)
     {

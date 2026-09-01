@@ -29,11 +29,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.SubscribeEvent;
 import org.apache.commons.io.FileUtils;
 
 import javax.annotation.Nullable;
@@ -42,7 +37,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 
-@OnlyIn(Dist.CLIENT)
 public final class HandHandler
 {
     public interface HandInfo {
@@ -60,14 +54,14 @@ public final class HandHandler
     private MorphInfo lastMorphInfo;
     private float lastPartialTick;
 
-    @SubscribeEvent
-    public void onRenderInteractionHand(RenderHandEvent event) //if we're getting the event, the config has already assigned us;
+    public void updateLastMorphInfo()
     {
         Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if(!mc.player.isRemoved()) //we need to cache this as the arm may be rendered even in the death screen.
+        if(mc.player != null && !mc.player.isRemoved()) //we need to cache this as the arm may be rendered even in the death screen.
         {
             lastMorphInfo = MorphHandler.INSTANCE.getMorphInfo(mc.player);
-            lastPartialTick = event.getPartialTick();
+            // no RenderHandEvent on fabric so grab partial tick here
+            lastPartialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
         }
     }
 

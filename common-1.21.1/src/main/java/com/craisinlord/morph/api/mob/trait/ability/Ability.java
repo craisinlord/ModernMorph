@@ -1,11 +1,26 @@
 package com.craisinlord.morph.api.mob.trait.ability;
 
+import com.craisinlord.morph.Morph;
 import com.craisinlord.morph.api.MorphApi;
 import com.craisinlord.morph.api.mob.trait.Trait;
+import com.craisinlord.morph.common.packet.PacketTriggerAnimation;
+import net.minecraft.server.level.ServerPlayer;
 
 public abstract class Ability<T extends Ability> extends Trait<T>
 {
     public Double useCost;
+
+    public Integer slot;
+
+    @Override
+    public void addHooks()
+    {
+        if(slot == null)
+        {
+            slot = 1;
+        }
+        super.addHooks();
+    }
 
     @Override
     public void doTick(float strength)
@@ -32,6 +47,14 @@ public abstract class Ability<T extends Ability> extends Trait<T>
 
     public void onAction(boolean isDown)
     {
+    }
+
+    protected void triggerAnimation(String controllerName, String animName)
+    {
+        if(player instanceof ServerPlayer serverPlayer)
+        {
+            Morph.channel.sendToPlayersTrackingEntityAndSelf(new PacketTriggerAnimation(serverPlayer.getId(), controllerName, animName), serverPlayer);
+        }
     }
 
     @Override

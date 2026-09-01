@@ -57,7 +57,7 @@ public class MorphNeoForge
 
         NeoForgeTraits.register();
 
-        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "2",
+        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "4",
                 PacketPlayerData.class,
                 PacketRequestMorphInfo.class,
                 PacketMorphInfo.class,
@@ -69,7 +69,8 @@ public class MorphNeoForge
                 PacketUpdateBiomassUpgrades.class,
                 PacketInvalidateClientHealth.class,
                 PacketOpenGenerator.class,
-                PacketAbility.class
+                PacketAbility.class,
+                PacketTriggerAnimation.class
         );
         Morph.channel.register();
 

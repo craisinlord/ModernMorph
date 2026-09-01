@@ -44,6 +44,12 @@ dependencies {
 
 loom {
     mixin.defaultRefmapName = "${mod_id}.mixins.refmap.json"
+
+    // fixed name so the dev uuid doesnt change every launch, otherwise saved morphs never match
+    runConfigs.configureEach {
+        programArgs.add("--username")
+        programArgs.add("Dev")
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {

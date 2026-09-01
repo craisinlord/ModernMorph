@@ -76,7 +76,7 @@ public class ResourceHandler
         NbtHandler.loadNbtModifiers();
 
         if (PlatformHelper.getInstance().isClient()) {
-            // com.craisinlord.morph.client.render.hand.HandHandler.loadInteractionHandInfos();
+            com.craisinlord.morph.client.render.hand.HandHandler.loadHandInfos();
         }
 
         //This data rely on entity type resource location
