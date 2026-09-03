@@ -1,0 +1,40 @@
+﻿{
+    "forEntity":  "alexsmobs:farseer",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsFarseerBeam",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityFarseer",
+                       "animationFieldName":  "ANIMATION_EMERGE",
+                       "trueBooleanMethods":  [
+                                                  "setAngry"
+                                              ],
+                       "lineAttack":  true,
+                       "range":  24.0,
+                       "radius":  1.3,
+                       "damage":  10.0,
+                       "effectId":  "minecraft:darkness",
+                       "effectDuration":  80,
+                       "effectAmplifier":  0,
+                       "cooldown":  120,
+                       "soundEventId":  "alexsmobs:farseer_beam",
+                       "slot":  1
+                   }
+               ],
+    "animationProfile":  {
+                             "controllerName":  "main_controller",
+                             "idle":  "idle",
+                             "walk":  "walk",
+                             "run":  "run",
+                             "fly":  "fly",
+                             "swim":  "swim",
+                             "fall":  "fly",
+                             "triggerOnStateChange":  false,
+                             "nativeBooleanSetters":  {
+                                                          "setHasEmerged":  true,
+                                                          "setAngry":  false
+                                                      }
+                         }
+}

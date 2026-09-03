@@ -1,0 +1,23 @@
+﻿{
+    "forEntity":  "alexsmobs:void_worm",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "void_worm_shot",
+                       "cooldown":  60,
+                       "range":  48.0,
+                       "velocity":  1.5,
+                       "slot":  1
+                   }
+               ]
+}

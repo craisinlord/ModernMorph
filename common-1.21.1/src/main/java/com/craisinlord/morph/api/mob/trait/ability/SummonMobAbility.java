@@ -11,14 +11,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.item.Items;
 
 public class SummonMobAbility extends Ability<SummonMobAbility>
 {
     public String mobEntityId;
     public Integer count;
     public Double spawnRadius;
-    public Integer cooldown;
     public String animControllerName;
     public String animName;
     public String soundEventId;
@@ -45,8 +43,14 @@ public class SummonMobAbility extends Ability<SummonMobAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer serverPlayer) || mobEntityId == null || player.getCooldowns().isOnCooldown(Items.GOLDEN_CARROT))
+        if(!isDown || !(player instanceof ServerPlayer serverPlayer) || mobEntityId == null)
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -86,7 +90,7 @@ public class SummonMobAbility extends Ability<SummonMobAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.GOLDEN_CARROT, cooldown);
+        startCooldown();
     }
 
     @Override

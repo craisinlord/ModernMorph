@@ -7,6 +7,7 @@ import com.craisinlord.morph.ichunutil.client.model.TabulaModelRenderer;
 
 public class HandInfoImpl implements HandHandler.HandInfo {
     public Class<? extends EntityModel> modelClass;
+    public String forClass;
     public String[] parts;
 
     public HandInfoImpl() {}
@@ -23,7 +24,23 @@ public class HandInfoImpl implements HandHandler.HandInfo {
 
     @Override
     public boolean setup() {
-        return true;
+        if(modelClass != null) {
+            return true;
+        }
+        if(forClass == null || forClass.isEmpty()) {
+            return false;
+        }
+
+        try {
+            Class<?> clz = Class.forName(forClass);
+            if(EntityModel.class.isAssignableFrom(clz)) {
+                modelClass = (Class<? extends EntityModel>)clz;
+                return true;
+            }
+        }
+        catch(ClassNotFoundException ignored) {
+        }
+        return false;
     }
 
     @Override

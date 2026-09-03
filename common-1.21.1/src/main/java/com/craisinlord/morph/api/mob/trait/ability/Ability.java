@@ -4,6 +4,8 @@ import com.craisinlord.morph.Morph;
 import com.craisinlord.morph.api.MorphApi;
 import com.craisinlord.morph.api.mob.trait.Trait;
 import com.craisinlord.morph.common.packet.PacketTriggerAnimation;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public abstract class Ability<T extends Ability> extends Trait<T>
@@ -11,6 +13,12 @@ public abstract class Ability<T extends Ability> extends Trait<T>
     public Double useCost;
 
     public Integer slot;
+
+    public Integer cooldown;
+
+    public Boolean holdToUse;
+
+    private transient long cooldownReadyAtGameTime = Long.MIN_VALUE;
 
     @Override
     public void addHooks()
@@ -20,6 +28,27 @@ public abstract class Ability<T extends Ability> extends Trait<T>
             slot = 1;
         }
         super.addHooks();
+    }
+
+    protected boolean isOnCooldown()
+    {
+        return cooldown != null && player != null && player.level().getGameTime() < cooldownReadyAtGameTime;
+    }
+
+    protected void startCooldown()
+    {
+        if(cooldown != null && player != null)
+        {
+            cooldownReadyAtGameTime = player.level().getGameTime() + cooldown;
+        }
+    }
+
+    protected void sendCooldownMessage()
+    {
+        if(player instanceof ServerPlayer serverPlayer)
+        {
+            serverPlayer.displayClientMessage(Component.translatable("morph.ability.cooldown").withStyle(ChatFormatting.RED), true);
+        }
     }
 
     @Override

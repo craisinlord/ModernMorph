@@ -5,7 +5,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,7 +17,6 @@ public class JumpSlamAbility extends Ability<JumpSlamAbility>
     public Double slamRadius;
     public Double slamDamage;
     public Double slamKnockback;
-    public Integer cooldown;
     public String animControllerName;
     public String jumpAnimName;
     public String landAnimName;
@@ -68,7 +66,7 @@ public class JumpSlamAbility extends Ability<JumpSlamAbility>
             performSlam();
             airborne = false;
             hasLeftGround = false;
-            player.getCooldowns().addCooldown(Items.ELYTRA, cooldown);
+            startCooldown();
         }
     }
 
@@ -114,8 +112,14 @@ public class JumpSlamAbility extends Ability<JumpSlamAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || airborne || !(player instanceof ServerPlayer) || !player.onGround() || player.getCooldowns().isOnCooldown(Items.ELYTRA))
+        if(!isDown || airborne || !(player instanceof ServerPlayer) || !player.onGround())
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 

@@ -40,6 +40,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.animal.Panda;
+import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,9 +50,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
@@ -96,6 +99,31 @@ public final class MorphHandler implements IApi
             if(living instanceof NeutralMob neutralMob)
             {
                 tag.putInt("AngerTime", neutralMob.isAngry() ? 100000000 : 0);
+            }
+        });
+        list.add((living, tag) -> {
+            if(isNamedClassOrSubclass(living, "com.iafenvoy.iceandfire.entity.DragonBaseEntity")
+                    || isNamedClassOrSubclass(living, "com.iafenvoy.iceandfire.entity.EntityDragonBase"))
+            {
+                copyIntTagFromMethod(living, tag, "getHunger", "Hunger");
+                copyIntTagFromMethod(living, tag, "getAgeInTicks", "AgeTicks");
+                copyBooleanTagFromMethod(living, tag, "isMale", "Gender");
+                copyStringTagFromMethod(living, tag, "getVariant", "Variant");
+                copyBooleanTagFromMethod(living, tag, "isBreathingFire", "FireBreathing");
+                copyBooleanTagFromMethod(living, tag, "isHovering", "Hovering");
+                copyBooleanTagFromMethod(living, tag, "isFlying", "Flying");
+                copyIntTagFromMethod(living, tag, "getDeathStage", "DeathStage");
+            }
+            else if(isNamedClassOrSubclass(living, "com.iafenvoy.iceandfire.entity.HippogryphEntity")
+                    || isNamedClassOrSubclass(living, "com.iafenvoy.iceandfire.entity.EntityHippogryph"))
+            {
+                copyStringTagFromMethod(living, tag, "getVariant", "Variant");
+                copyBooleanTagFromMethod(living, tag, "isChested", "Chested");
+                copyBooleanTagFromMethod(living, tag, "isSaddled", "Saddled");
+                copyBooleanTagFromMethod(living, tag, "isHovering", "Hovering");
+                copyBooleanTagFromMethod(living, tag, "isFlying", "Flying");
+                copyIntTagFromMethod(living, tag, "getArmorValue", "Armor");
+                copyIntTagFromField(living, tag, "feedings", "Feedings");
             }
         });
     });
@@ -162,6 +190,24 @@ public final class MorphHandler implements IApi
             if(living instanceof NeutralMob neutralMob)
             {
                 neutralMob.setRemainingPersistentAngerTime(neutralMob.isAngry() ? 1000 : 0);
+            }
+        });
+        list.add((living, player) -> {
+            if(living instanceof Squid squid)
+            {
+                boolean inWater = player.isInWaterOrBubble();
+                setBooleanFieldIfPresent(squid, "wasTouchingWater", inWater);
+
+                if(inWater)
+                {
+                    Vec3 motion = player.getDeltaMovement();
+                    Vec3 swimVec = motion.lengthSqr() > 1.0E-5D ? motion.normalize().scale(Math.max(0.12D, Math.min(0.35D, motion.length() * 2.5D))) : Vec3.ZERO;
+                    squid.setMovementVector((float)swimVec.x, (float)swimVec.y, (float)swimVec.z);
+                }
+                else
+                {
+                    squid.setMovementVector(0F, 0F, 0F);
+                }
             }
         });
     });
@@ -568,5 +614,119 @@ public final class MorphHandler implements IApi
     public boolean isPlayerAllowed(@Nonnull Player player, @Nonnull ConfigBase.FilterType type, @Nonnull List<String> names)
     {
         return (type == ConfigBase.FilterType.ALLOW) == names.contains(player.getGameProfile().getName());
+    }
+
+    private static boolean isNamedClassOrSubclass(LivingEntity living, String className)
+    {
+        Class<?> current = living.getClass();
+        while(current != null)
+        {
+            if(className.equals(current.getName()))
+            {
+                return true;
+            }
+            current = current.getSuperclass();
+        }
+        return false;
+    }
+
+    private static void copyIntTagFromMethod(LivingEntity living, CompoundTag tag, String methodName, String key)
+    {
+        Object value = invokeNoArgMethod(living, methodName);
+        if(value instanceof Integer intValue)
+        {
+            tag.putInt(key, intValue);
+        }
+    }
+
+    private static void copyBooleanTagFromMethod(LivingEntity living, CompoundTag tag, String methodName, String key)
+    {
+        Object value = invokeNoArgMethod(living, methodName);
+        if(value instanceof Boolean boolValue)
+        {
+            tag.putBoolean(key, boolValue);
+        }
+    }
+
+    private static void copyStringTagFromMethod(LivingEntity living, CompoundTag tag, String methodName, String key)
+    {
+        Object value = invokeNoArgMethod(living, methodName);
+        if(value instanceof String stringValue && !stringValue.isEmpty())
+        {
+            tag.putString(key, stringValue);
+        }
+    }
+
+    private static void copyIntTagFromField(LivingEntity living, CompoundTag tag, String fieldName, String key)
+    {
+        try
+        {
+            Field field = findField(living.getClass(), fieldName);
+            tag.putInt(key, field.getInt(living));
+        }
+        catch(ReflectiveOperationException | RuntimeException ignored)
+        {
+        }
+    }
+
+    private static Object invokeNoArgMethod(LivingEntity living, String methodName)
+    {
+        try
+        {
+            return findMethod(living.getClass(), methodName).invoke(living);
+        }
+        catch(ReflectiveOperationException | RuntimeException ignored)
+        {
+            return null;
+        }
+    }
+
+    private static void setBooleanFieldIfPresent(Object instance, String fieldName, boolean value)
+    {
+        try
+        {
+            findField(instance.getClass(), fieldName).setBoolean(instance, value);
+        }
+        catch(ReflectiveOperationException | RuntimeException ignored)
+        {
+        }
+    }
+
+    private static Field findField(Class<?> owner, String name) throws NoSuchFieldException
+    {
+        Class<?> current = owner;
+        while(current != null)
+        {
+            try
+            {
+                Field field = current.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            }
+            catch(NoSuchFieldException ignored)
+            {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static java.lang.reflect.Method findMethod(Class<?> owner, String name) throws NoSuchMethodException
+    {
+        Class<?> current = owner;
+        while(current != null)
+        {
+            try
+            {
+                java.lang.reflect.Method method = current.getDeclaredMethod(name);
+                method.setAccessible(true);
+                return method;
+            }
+            catch(NoSuchMethodException ignored)
+            {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchMethodException(name);
     }
 }

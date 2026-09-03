@@ -1,0 +1,26 @@
+﻿{
+    "forEntity":  "antarchy:brutalfly",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlightFlap",
+                       "resetVerticalVelocity":  true,
+                       "velocityAdded":  0.4,
+                       "flapLimit":  6,
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAntarchyBrutalflySpit",
+                       "range":  20.0,
+                       "velocity":  0.95,
+                       "twinShot":  true,
+                       "cooldown":  40,
+                       "slot":  1
+                   }
+               ]
+}

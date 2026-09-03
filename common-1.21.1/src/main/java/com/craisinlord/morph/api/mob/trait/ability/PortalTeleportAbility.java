@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -20,7 +19,6 @@ public class PortalTeleportAbility extends Ability<PortalTeleportAbility>
 {
     public String portalEntityId;
     public Double distance;
-    public Integer cooldown;
     public String animControllerName;
     public String enterAnimName;
     public String exitAnimName;
@@ -47,9 +45,14 @@ public class PortalTeleportAbility extends Ability<PortalTeleportAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || !(player.level() instanceof ServerLevel serverLevel)
-                || player.getCooldowns().isOnCooldown(Items.ENDER_EYE))
+        if(!isDown || !(player instanceof ServerPlayer) || !(player.level() instanceof ServerLevel serverLevel))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -97,7 +100,7 @@ public class PortalTeleportAbility extends Ability<PortalTeleportAbility>
             }
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-            player.getCooldowns().addCooldown(Items.ENDER_EYE, cooldown);
+            startCooldown();
         }
     }
 

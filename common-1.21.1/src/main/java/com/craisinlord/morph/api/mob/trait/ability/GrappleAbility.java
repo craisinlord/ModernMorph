@@ -5,7 +5,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,6 +42,10 @@ public class GrappleAbility extends Ability<GrappleAbility>
         if(pullDurationTicks == null)
         {
             pullDurationTicks = 15;
+        }
+        if(cooldown == null)
+        {
+            cooldown = 60;
         }
         super.addHooks();
     }
@@ -86,8 +89,14 @@ public class GrappleAbility extends Ability<GrappleAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.FISHING_ROD) || grabTarget != null)
+        if(!isDown || !(player instanceof ServerPlayer) || grabTarget != null)
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -121,7 +130,7 @@ public class GrappleAbility extends Ability<GrappleAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.FISHING_ROD, 60);
+        startCooldown();
     }
 
     @Override
@@ -131,6 +140,7 @@ public class GrappleAbility extends Ability<GrappleAbility>
         ability.range = this.range;
         ability.damage = this.damage;
         ability.pullDurationTicks = this.pullDurationTicks;
+        ability.cooldown = this.cooldown;
         ability.animControllerName = this.animControllerName;
         ability.animName = this.animName;
         ability.soundEventId = this.soundEventId;

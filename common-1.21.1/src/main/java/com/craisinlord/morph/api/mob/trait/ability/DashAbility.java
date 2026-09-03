@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +26,6 @@ public class DashAbility extends Ability<DashAbility>
     public Double radius;
     public Boolean breakBlocks;
     public Double maxBreakHardness;
-    public Integer cooldown;
     public String soundEventId;
 
     private transient boolean dashing;
@@ -113,8 +111,14 @@ public class DashAbility extends Ability<DashAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || dashing || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.LEATHER_BOOTS))
+        if(!isDown || dashing || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -139,7 +143,7 @@ public class DashAbility extends Ability<DashAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.LEATHER_BOOTS, cooldown);
+        startCooldown();
     }
 
     @Override

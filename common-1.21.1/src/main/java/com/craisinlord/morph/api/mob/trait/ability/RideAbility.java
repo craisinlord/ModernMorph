@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Comparator;
@@ -37,6 +36,7 @@ public class RideAbility extends Ability<RideAbility>
         if(damagePerTick == null) damagePerTick = 2.0;
         if(damageIntervalTicks == null) damageIntervalTicks = 15;
         if(maxDurationTicks == null) maxDurationTicks = 100;
+        if(cooldown == null) cooldown = 60;
         super.addHooks();
     }
 
@@ -84,8 +84,9 @@ public class RideAbility extends Ability<RideAbility>
             return;
         }
 
-        if(player.getCooldowns().isOnCooldown(Items.SADDLE))
+        if(isOnCooldown())
         {
+            sendCooldownMessage();
             return;
         }
 
@@ -114,7 +115,7 @@ public class RideAbility extends Ability<RideAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.SADDLE, 60);
+        startCooldown();
     }
 
     @Override
@@ -126,6 +127,7 @@ public class RideAbility extends Ability<RideAbility>
         ability.damageIntervalTicks = this.damageIntervalTicks;
         ability.maxDurationTicks = this.maxDurationTicks;
         ability.soundEventId = this.soundEventId;
+        ability.cooldown = this.cooldown;
         ability.slot = this.slot;
         return ability;
     }

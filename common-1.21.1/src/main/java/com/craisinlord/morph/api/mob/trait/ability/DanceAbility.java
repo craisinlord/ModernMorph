@@ -6,11 +6,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.Items;
 
 public class DanceAbility extends Ability<DanceAbility>
 {
-    public Integer cooldown;
     public String animControllerName;
     public String animName;
     public String soundEventId;
@@ -35,8 +33,14 @@ public class DanceAbility extends Ability<DanceAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.MUSIC_DISC_CAT))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -53,7 +57,7 @@ public class DanceAbility extends Ability<DanceAbility>
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
-        player.getCooldowns().addCooldown(Items.MUSIC_DISC_CAT, cooldown);
+        startCooldown();
     }
 
     @Override

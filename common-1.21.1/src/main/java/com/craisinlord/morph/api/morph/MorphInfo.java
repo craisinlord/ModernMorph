@@ -303,6 +303,23 @@ public abstract class MorphInfo
         return activeMorph;
     }
 
+    public double getCameraDistanceMultiplier()
+    {
+        LivingEntity activeMorph = getActiveMorphEntity();
+        if(activeMorph == null)
+        {
+            return 1.0D;
+        }
+
+        com.craisinlord.morph.api.mob.MobData data = com.craisinlord.morph.common.mob.MobDataHandler.getMobData(activeMorph);
+        if(data == null || data.cameraDistanceMultiplier == null)
+        {
+            return 1.0D;
+        }
+
+        return data.cameraDistanceMultiplier;
+    }
+
     public LivingEntity getActiveAppearanceEntity(float partialTick)
     {
         if(getMorphProgress(partialTick) < 1F) //morphing

@@ -230,9 +230,7 @@ public class MorphRenderHandler
             LivingEntity nextCheck = info.nextState.getEntityInstance(player.level(), player);
             if(GeckoLibCompat.isGeckoLibEntity(prevCheck) || GeckoLibCompat.isGeckoLibEntity(nextCheck))
             {
-                MorphState state = transitionProgress < 0.5F ? info.prevState : info.nextState;
-                LivingEntity livingInstance = transitionProgress < 0.5F ? prevCheck : nextCheck;
-                renderLiving(state, livingInstance, stack, buffer, light, partialTick, Morph.configServer.biomassSkinWhilstInvisible);
+                renderFallbackTransition(info, stack, buffer, light, partialTick, transitionProgress);
                 return;
             }
 
@@ -254,6 +252,12 @@ public class MorphRenderHandler
 
                 currentCapture = null; //reset before we do anything else
 
+                if(prevModel.infos.isEmpty())
+                {
+                    renderFallbackTransition(info, stack, buffer, light, partialTick, 0.0F);
+                    return;
+                }
+
                 prevModel.render(stack, buffer, light, overlay, skinAlpha);
             }
             else if(transitionProgress >= 1F)
@@ -273,6 +277,12 @@ public class MorphRenderHandler
                 renderLiving(info.nextState, livingInstance, new PoseStack(), (rt) -> createNoOpVertexConsumer(), light, partialTick, Morph.configServer.biomassSkinWhilstInvisible);
 
                 currentCapture = null; //reset before we do anything else
+
+                if(nextModel.infos.isEmpty())
+                {
+                    renderFallbackTransition(info, stack, buffer, light, partialTick, 1.0F);
+                    return;
+                }
 
                 nextModel.render(stack, buffer, light, overlay, skinAlpha);
             }
@@ -310,6 +320,12 @@ public class MorphRenderHandler
                 currentCapture = null; //reset before we do anything else
                 denyRenderNameplate = false;
 
+                if(prevModel.infos.isEmpty() || nextModel.infos.isEmpty())
+                {
+                    renderFallbackTransition(info, stack, buffer, light, partialTick, transitionProgress);
+                    return;
+                }
+
                 stack.pushPose();
                 stack.translate(0F, prevLivingInstance.getDimensions(net.minecraft.world.entity.Pose.STANDING).height() / 2F, 0F);
                 PoseStack.Pose prevMid = com.craisinlord.morph.mixin.PoseAccessor.create(new org.joml.Matrix4f(stack.last().pose()), new org.joml.Matrix3f(stack.last().normal()));
@@ -325,6 +341,30 @@ public class MorphRenderHandler
 
                 transitionCapture.render(stack, buffer, light, overlay, skinAlpha);
             }
+        }
+
+        private void renderFallbackTransition(MorphInfo info, PoseStack stack, MultiBufferSource buffer, int light, float partialTick, float transitionProgress)
+        {
+            MorphState state = transitionProgress < 0.5F ? info.prevState : info.nextState;
+            LivingEntity livingInstance = transitionProgress < 0.5F
+                    ? info.prevState.getEntityInstance(info.player.level(), info.player)
+                    : info.nextState.getEntityInstance(info.player.level(), info.player);
+
+            LivingEntity prevLiving = info.prevState.getEntityInstance(info.player.level(), info.player);
+            LivingEntity nextLiving = info.nextState.getEntityInstance(info.player.level(), info.player);
+            float prevWidth = Math.max(0.001F, prevLiving.getDimensions(net.minecraft.world.entity.Pose.STANDING).width());
+            float prevHeight = Math.max(0.001F, prevLiving.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
+            float nextWidth = Math.max(0.001F, nextLiving.getDimensions(net.minecraft.world.entity.Pose.STANDING).width());
+            float nextHeight = Math.max(0.001F, nextLiving.getDimensions(net.minecraft.world.entity.Pose.STANDING).height());
+            float targetWidth = Mth.lerp(transitionProgress, prevWidth, nextWidth);
+            float targetHeight = Mth.lerp(transitionProgress, prevHeight, nextHeight);
+            float baseWidth = transitionProgress < 0.5F ? prevWidth : nextWidth;
+            float baseHeight = transitionProgress < 0.5F ? prevHeight : nextHeight;
+
+            stack.pushPose();
+            stack.scale(targetWidth / baseWidth, targetHeight / baseHeight, targetWidth / baseWidth);
+            renderLiving(state, livingInstance, stack, buffer, light, partialTick, Morph.configServer.biomassSkinWhilstInvisible);
+            stack.popPose();
         }
     }
 

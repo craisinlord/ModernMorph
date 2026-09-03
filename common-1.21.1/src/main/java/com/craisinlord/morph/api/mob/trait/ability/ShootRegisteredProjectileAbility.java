@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public class ShootRegisteredProjectileAbility extends Ability<ShootRegisteredProjectileAbility>
@@ -16,7 +15,6 @@ public class ShootRegisteredProjectileAbility extends Ability<ShootRegisteredPro
     public String projectileEntityId;
     public Double velocity;
     public Double inaccuracy;
-    public Integer cooldown;
     public String soundEventId;
     public Double soundVolume;
     public Double soundPitch;
@@ -60,8 +58,14 @@ public class ShootRegisteredProjectileAbility extends Ability<ShootRegisteredPro
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || projectileEntityId == null || player.getCooldowns().isOnCooldown(Items.ARROW))
+        if(!isDown || !(player instanceof ServerPlayer) || projectileEntityId == null)
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -97,7 +101,7 @@ public class ShootRegisteredProjectileAbility extends Ability<ShootRegisteredPro
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, soundVolume.floatValue(), soundPitch.floatValue());
 
-        player.getCooldowns().addCooldown(Items.ARROW, cooldown);
+        startCooldown();
     }
 
     @Override

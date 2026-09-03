@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexscaves:gummy_bear",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsCavesProjectile",
+                       "projectile":  "gumball",
+                       "cooldown":  45,
+                       "range":  30.0,
+                       "velocity":  1.25,
+                       "slot":  1
+                   }
+               ]
+}

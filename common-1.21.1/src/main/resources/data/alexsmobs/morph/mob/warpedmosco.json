@@ -1,0 +1,23 @@
+﻿{
+    "forEntity":  "alexsmobs:warped_mosco",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "hemolymph",
+                       "cooldown":  55,
+                       "range":  36.0,
+                       "velocity":  1.45,
+                       "slot":  1
+                   }
+               ]
+}

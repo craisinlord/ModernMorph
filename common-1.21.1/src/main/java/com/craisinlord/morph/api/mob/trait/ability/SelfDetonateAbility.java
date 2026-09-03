@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,7 +17,6 @@ public class SelfDetonateAbility extends Ability<SelfDetonateAbility>
     public Double radius;
     public Double damage;
     public Double knockback;
-    public Integer cooldown;
     public String soundEventId;
 
     public SelfDetonateAbility()
@@ -44,8 +42,14 @@ public class SelfDetonateAbility extends Ability<SelfDetonateAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.TNT))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -80,7 +84,7 @@ public class SelfDetonateAbility extends Ability<SelfDetonateAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.5F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.TNT, cooldown);
+        startCooldown();
     }
 
     @Override

@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexscaves:deep_one",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  3.0,
+                       "landMultiplier":  0.85
+                   }
+               ]
+}

@@ -1,7 +1,10 @@
 package com.craisinlord.morph.api.morph;
 
 import com.craisinlord.morph.api.MorphApi;
+import com.craisinlord.morph.api.mob.AnimationProfile;
+import com.craisinlord.morph.api.mob.MobData;
 import com.craisinlord.morph.api.mob.trait.Trait;
+import com.craisinlord.morph.common.mob.MobDataHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -12,11 +15,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.server.level.ServerBossEvent;
 import com.craisinlord.morph.mixin.IronGolemAccessor;
 import com.craisinlord.morph.mixin.WalkAnimationStateAccessor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
@@ -28,6 +33,7 @@ public class MorphState implements Comparable<MorphState>
     public MorphVariant variant;
     private LivingEntity entInstance;
     private final Collection<ItemEntity> entInstanceDropCapture = new ArrayList<>();
+    private String lastAnimationProfileState;
     public float renderedShadowSize;
     public ArrayList<Trait<?>> traits = new ArrayList<>();
 
@@ -58,6 +64,7 @@ public class MorphState implements Comparable<MorphState>
     public void tick(Player player, boolean resetInventory)
     {
         LivingEntity livingInstance = getEntityInstance(player.level(), player);
+        suppressBossBars(livingInstance);
         com.craisinlord.morph.platform.PlatformHelper.getInstance().setDropCapture(livingInstance, entInstanceDropCapture);
         entInstanceDropCapture.clear();
 
@@ -72,12 +79,28 @@ public class MorphState implements Comparable<MorphState>
         mobWalk.setPosition(playerWalk.getPosition());
 
         livingInstance.tick();
+        suppressBossBars(livingInstance);
 
         mobWalk.setPosition(playerWalk.getPosition());
+        applyAnimationProfile(livingInstance, player);
 
         if(!resetInventory)
         {
             syncInventory(livingInstance, player, false);
+        }
+    }
+
+    private void applyAnimationProfile(LivingEntity livingInstance, Player player)
+    {
+        MobData mobData = MobDataHandler.getMobData(variant.id);
+        AnimationProfile profile = mobData == null ? null : mobData.animationProfile;
+        if(profile != null)
+        {
+            lastAnimationProfileState = profile.apply(livingInstance, player, lastAnimationProfileState);
+        }
+        else
+        {
+            lastAnimationProfileState = null;
         }
     }
 
@@ -108,6 +131,7 @@ public class MorphState implements Comparable<MorphState>
         if(entInstance == null || entInstance.level() != level)
         {
             entInstance = variant.createEntityInstance(level, player);
+            suppressBossBars(entInstance);
 
             for(Trait<?> trait : traits)
             {
@@ -242,6 +266,36 @@ public class MorphState implements Comparable<MorphState>
         for(BiConsumer<LivingEntity, Player> consumer : MorphApi.getApiImpl().getModPlayerMorphSyncConsumers())
         {
             consumer.accept(living, player);
+        }
+    }
+
+    private static void suppressBossBars(LivingEntity living)
+    {
+        Class<?> current = living.getClass();
+        while(current != null)
+        {
+            for(Field field : current.getDeclaredFields())
+            {
+                if(!ServerBossEvent.class.isAssignableFrom(field.getType()))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    field.setAccessible(true);
+                    ServerBossEvent bossEvent = (ServerBossEvent)field.get(living);
+                    if(bossEvent != null)
+                    {
+                        bossEvent.setVisible(false);
+                        bossEvent.removeAllPlayers();
+                    }
+                }
+                catch(ReflectiveOperationException | RuntimeException ignored)
+                {
+                }
+            }
+            current = current.getSuperclass();
         }
     }
 

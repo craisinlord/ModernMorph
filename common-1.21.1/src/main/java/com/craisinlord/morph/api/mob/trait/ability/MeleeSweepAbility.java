@@ -5,7 +5,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,7 +15,6 @@ public class MeleeSweepAbility extends Ability<MeleeSweepAbility>
     public Double range;
     public Double damage;
     public Double arcDegrees;
-    public Integer cooldown;
     public String animControllerName;
     public String animName;
     public String soundEventId;
@@ -56,8 +54,14 @@ public class MeleeSweepAbility extends Ability<MeleeSweepAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.STICK))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -106,7 +110,7 @@ public class MeleeSweepAbility extends Ability<MeleeSweepAbility>
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
-        player.getCooldowns().addCooldown(Items.STICK, cooldown);
+        startCooldown();
     }
 
     @Override

@@ -26,6 +26,10 @@ public class TeleportAbility extends Ability<TeleportAbility>
         {
             distance = 32.0;
         }
+        if(cooldown == null)
+        {
+            cooldown = 40;
+        }
         super.addHooks();
     }
 
@@ -37,37 +41,45 @@ public class TeleportAbility extends Ability<TeleportAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(isDown && player instanceof ServerPlayer && !player.getCooldowns().isOnCooldown(net.minecraft.world.item.Items.ENDER_PEARL))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
-            Level level = player.level();
-            Vec3 eyePos = player.getEyePosition(1.0F);
-            Vec3 lookVec = player.getViewVector(1.0F);
-            Vec3 targetVec = eyePos.add(lookVec.x * distance, lookVec.y * distance, lookVec.z * distance);
+            return;
+        }
 
-            ClipContext context = new ClipContext(eyePos, targetVec, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player);
-            HitResult hitResult = level.clip(context);
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
+            return;
+        }
 
-            Vec3 hitPos = hitResult.getLocation();
-            
-            double targetX = hitPos.x;
-            double targetY = hitPos.y;
-            double targetZ = hitPos.z;
+        Level level = player.level();
+        Vec3 eyePos = player.getEyePosition(1.0F);
+        Vec3 lookVec = player.getViewVector(1.0F);
+        Vec3 targetVec = eyePos.add(lookVec.x * distance, lookVec.y * distance, lookVec.z * distance);
 
-            if (hitResult.getType() == HitResult.Type.BLOCK) {
-                BlockHitResult blockHit = (BlockHitResult) hitResult;
-                BlockPos pos = blockHit.getBlockPos().relative(blockHit.getDirection());
-                targetX = pos.getX() + 0.5;
-                targetY = pos.getY();
-                targetZ = pos.getZ() + 0.5;
-            }
+        ClipContext context = new ClipContext(eyePos, targetVec, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player);
+        HitResult hitResult = level.clip(context);
 
-            boolean success = player.randomTeleport(targetX, targetY, targetZ, true);
-            
-            if(success)
-            {
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.getCooldowns().addCooldown(net.minecraft.world.item.Items.ENDER_PEARL, 40);
-            }
+        Vec3 hitPos = hitResult.getLocation();
+
+        double targetX = hitPos.x;
+        double targetY = hitPos.y;
+        double targetZ = hitPos.z;
+
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            BlockHitResult blockHit = (BlockHitResult) hitResult;
+            BlockPos pos = blockHit.getBlockPos().relative(blockHit.getDirection());
+            targetX = pos.getX() + 0.5;
+            targetY = pos.getY();
+            targetZ = pos.getZ() + 0.5;
+        }
+
+        boolean success = player.randomTeleport(targetX, targetY, targetZ, true);
+
+        if(success)
+        {
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+            startCooldown();
         }
     }
 
@@ -76,6 +88,7 @@ public class TeleportAbility extends Ability<TeleportAbility>
     {
         TeleportAbility ability = new TeleportAbility();
         ability.distance = this.distance;
+        ability.cooldown = this.cooldown;
         ability.slot = this.slot;
         return ability;
     }

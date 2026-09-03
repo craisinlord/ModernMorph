@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -19,7 +18,6 @@ public class WardAbility extends Ability<WardAbility>
     public Double radius;
     public Integer durationTicks;
     public Integer amplifier;
-    public Integer cooldown;
     public String soundEventId;
 
     public WardAbility()
@@ -45,8 +43,14 @@ public class WardAbility extends Ability<WardAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.TOTEM_OF_UNDYING))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -67,7 +71,7 @@ public class WardAbility extends Ability<WardAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.TOTEM_OF_UNDYING, cooldown);
+        startCooldown();
     }
 
     @Override

@@ -132,4 +132,130 @@ public class ClientPayloadHandler {
         }
     }
 
+    public static void handlePacketSyncNativeAbilityState(PacketSyncNativeAbilityState msg, PacketContext context) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+
+        Entity entity = mc.level.getEntity(msg.playerId);
+        if(entity instanceof Player player && !entity.isRemoved())
+        {
+            var info = MorphHandler.INSTANCE.getMorphInfo(player);
+            if(info.isMorphed())
+            {
+                LivingEntity livingInstance = info.nextState.getEntityInstance(mc.level, player);
+                for(PacketSyncNativeAbilityState.Op op : msg.ops)
+                {
+                    applyNativeStateOp(livingInstance, op);
+                }
+            }
+        }
+    }
+
+    private static void applyNativeStateOp(LivingEntity livingInstance, PacketSyncNativeAbilityState.Op op) {
+        try
+        {
+            switch(op.kind)
+            {
+                case FIELD_VEC3 ->
+                {
+                    java.lang.reflect.Field field = findField(livingInstance.getClass(), op.name);
+                    field.set(livingInstance, op.value);
+                }
+                case FIELD_INT ->
+                {
+                    java.lang.reflect.Field field = findField(livingInstance.getClass(), op.name);
+                    field.setInt(livingInstance, (Integer)op.value);
+                }
+                case FIELD_BOOLEAN ->
+                {
+                    java.lang.reflect.Field field = findField(livingInstance.getClass(), op.name);
+                    field.setBoolean(livingInstance, (Boolean)op.value);
+                }
+                case METHOD_BOOLEAN -> findMethod(livingInstance.getClass(), op.name, boolean.class).invoke(livingInstance, op.value);
+                case METHOD_INT -> findMethod(livingInstance.getClass(), op.name, int.class).invoke(livingInstance, op.value);
+                case METHOD_VEC3 -> findMethod(livingInstance.getClass(), op.name, net.minecraft.world.phys.Vec3.class).invoke(livingInstance, op.value);
+                case METHOD_NO_ARG -> findMethod(livingInstance.getClass(), op.name).invoke(livingInstance);
+                case METHOD_ENUM -> applyEnumMethod(livingInstance, op);
+                case NATIVE_ANIM_FIELD -> applyNativeAnimField(livingInstance, op.name);
+                case NATIVE_ANIMATION_STATE_START -> applyNativeAnimationStateStart(livingInstance, op.name, (Integer)op.value);
+            }
+        }
+        catch(ReflectiveOperationException | RuntimeException ignored)
+        {
+        }
+    }
+
+    private static void applyEnumMethod(LivingEntity livingInstance, PacketSyncNativeAbilityState.Op op) throws ReflectiveOperationException {
+        String[] parts = (String[])op.value;
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        Enum<?> enumValue = Enum.valueOf((Class<? extends Enum>)Class.forName(parts[0]), parts[1]);
+        for(java.lang.reflect.Method method : livingInstance.getClass().getMethods())
+        {
+            if(method.getName().equals(op.name) && method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(enumValue))
+            {
+                method.invoke(livingInstance, enumValue);
+                return;
+            }
+        }
+    }
+
+    private static void applyNativeAnimField(LivingEntity livingInstance, String animationFieldName) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = findField(livingInstance.getClass(), animationFieldName);
+        Object animation = field.get(null);
+        for(java.lang.reflect.Method method : livingInstance.getClass().getMethods())
+        {
+            if(method.getName().equals("setAnimation") && method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(animation))
+            {
+                method.invoke(livingInstance, animation);
+                return;
+            }
+        }
+    }
+
+    private static void applyNativeAnimationStateStart(LivingEntity livingInstance, String stateName, int tick) throws ReflectiveOperationException {
+        java.lang.reflect.Method getter = findMethod(livingInstance.getClass(), "getAnimationState", String.class);
+        Object state = getter.invoke(livingInstance, stateName);
+        if(state == null)
+        {
+            return;
+        }
+        state.getClass().getMethod("start", int.class).invoke(state, tick);
+    }
+
+    private static java.lang.reflect.Field findField(Class<?> owner, String name) throws NoSuchFieldException {
+        Class<?> current = owner;
+        while(current != null)
+        {
+            try
+            {
+                java.lang.reflect.Field field = current.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            }
+            catch(NoSuchFieldException ignored)
+            {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static java.lang.reflect.Method findMethod(Class<?> owner, String name, Class<?>... paramTypes) throws NoSuchMethodException {
+        Class<?> current = owner;
+        while(current != null)
+        {
+            try
+            {
+                java.lang.reflect.Method method = current.getDeclaredMethod(name, paramTypes);
+                method.setAccessible(true);
+                return method;
+            }
+            catch(NoSuchMethodException ignored)
+            {
+                current = current.getSuperclass();
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+
 }

@@ -5,7 +5,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -18,7 +17,6 @@ public class SpinAttackAbility extends Ability<SpinAttackAbility>
     public Integer hitIntervalTicks;
     public Double radius;
     public Double damage;
-    public Integer cooldown;
     public String animControllerName;
     public String enterAnimName;
     public String loopAnimName;
@@ -102,7 +100,7 @@ public class SpinAttackAbility extends Ability<SpinAttackAbility>
             case EXIT ->
             {
                 phase = Phase.NONE;
-                player.getCooldowns().addCooldown(Items.SHIELD, cooldown);
+                startCooldown();
             }
             default -> phase = Phase.NONE;
         }
@@ -125,8 +123,14 @@ public class SpinAttackAbility extends Ability<SpinAttackAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || phase != Phase.NONE || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.SHIELD))
+        if(!isDown || phase != Phase.NONE || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 

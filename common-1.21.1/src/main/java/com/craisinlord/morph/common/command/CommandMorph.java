@@ -1,7 +1,5 @@
 package com.craisinlord.morph.common.command;
 
-import com.craisinlord.morph.Constants;
-
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -35,14 +33,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.io.IOException;
 import java.util.Comparator;
 import java.util.TreeSet;
 import java.util.UUID;
 
 public class CommandMorph
 {
-    private static final SimpleCommandExceptionType EXTRACTION_ERROR = new SimpleCommandExceptionType(Component.translatable("command.morph.resources.error.extractionError"));
     private static final SimpleCommandExceptionType PLAYER_NO_NBT = new SimpleCommandExceptionType(Component.translatable("command.morph.resources.error.playerNoNbt"));
 
     private static final SimpleCommandExceptionType NOT_LIVING_ENTITY = new SimpleCommandExceptionType(Component.translatable("command.morph.morph.error.notLivingEntity"));
@@ -79,22 +75,6 @@ public class CommandMorph
                                     context.getSource().sendSuccess(() -> Component.translatable("command.morph.resources.success.reloaded"), true);
                                     ResourceHandler.reloadAllResources();
                                     return Command.SINGLE_SUCCESS;
-                                })
-                        )
-                        .then(Commands.literal("reextract")
-                                .executes(context -> {
-                                    try
-                                    {
-                                        ResourceHandler.extractFiles(ResourceHandler.getMorphDir().resolve(ResourceHandler.MOB_SUPPORT_VERSION + ".extracted"));
-                                        ResourceHandler.reloadAllResources();
-                                        context.getSource().sendSuccess(() -> Component.translatable("command.morph.resources.success.reextract"), true);
-                                        return Command.SINGLE_SUCCESS;
-                                    }
-                                    catch(IOException e)
-                                    {
-                                        Constants.LOGGER.warn("Error extracting mod support files.", e);
-                                        throw EXTRACTION_ERROR.create();
-                                    }
                                 })
                         )
                         .then(Commands.literal("generate")

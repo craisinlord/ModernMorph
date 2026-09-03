@@ -10,7 +10,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Comparator;
@@ -21,7 +20,6 @@ public class PetrifyAbility extends Ability<PetrifyAbility>
     public String effectId;
     public Double range;
     public Integer durationTicks;
-    public Integer cooldown;
     public String soundEventId;
 
     public PetrifyAbility()
@@ -46,8 +44,14 @@ public class PetrifyAbility extends Ability<PetrifyAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || player.getCooldowns().isOnCooldown(Items.CARVED_PUMPKIN))
+        if(!isDown || !(player instanceof ServerPlayer))
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -84,7 +88,7 @@ public class PetrifyAbility extends Ability<PetrifyAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.CARVED_PUMPKIN, cooldown);
+        startCooldown();
     }
 
     @Override

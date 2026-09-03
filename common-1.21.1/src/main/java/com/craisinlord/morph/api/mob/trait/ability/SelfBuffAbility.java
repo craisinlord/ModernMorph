@@ -8,14 +8,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.Items;
 
 public class SelfBuffAbility extends Ability<SelfBuffAbility>
 {
     public String effectId;
     public Integer durationTicks;
     public Integer amplifier;
-    public Integer cooldown;
     public String animControllerName;
     public String animName;
     public String soundEventId;
@@ -42,8 +40,14 @@ public class SelfBuffAbility extends Ability<SelfBuffAbility>
     @Override
     public void onAction(boolean isDown)
     {
-        if(!isDown || !(player instanceof ServerPlayer) || effectId == null || player.getCooldowns().isOnCooldown(Items.GLOWSTONE_DUST))
+        if(!isDown || !(player instanceof ServerPlayer) || effectId == null)
         {
+            return;
+        }
+
+        if(isOnCooldown())
+        {
+            sendCooldownMessage();
             return;
         }
 
@@ -69,7 +73,7 @@ public class SelfBuffAbility extends Ability<SelfBuffAbility>
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.getCooldowns().addCooldown(Items.GLOWSTONE_DUST, cooldown);
+        startCooldown();
     }
 
     @Override

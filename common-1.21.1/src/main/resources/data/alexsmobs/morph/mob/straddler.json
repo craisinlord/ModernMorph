@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "alexsmobs:straddler",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitImmunityFire"
+                   },
+                   {
+                       "type":  "traitStepHeight",
+                       "amount":  1.0
+                   },
+                   {
+                       "type":  "abilityAlexsMobsStraddlerLaunch",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityStraddler",
+                       "animationFieldName":  "ANIMATION_LAUNCH",
+                       "velocity":  1.35,
+                       "cooldown":  70,
+                       "soundEventId":  "alexsmobs:straddler_hurt",
+                       "slot":  1
+                   }
+               ]
+}

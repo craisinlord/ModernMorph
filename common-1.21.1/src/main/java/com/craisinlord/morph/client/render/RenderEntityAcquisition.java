@@ -31,6 +31,7 @@ public class RenderEntityAcquisition extends EntityRenderer<EntityAcquisition>
     @Override
     public void render(EntityAcquisition acquisition, float entityYaw, float partialTicks, PoseStack stack, MultiBufferSource buffer, int light)
     {
+        boolean renderFallbackEntity = false;
         if(acquisition.acquiredCapture != null)
         {
             EntityRenderer<? super LivingEntity> renderer = this.entityRenderDispatcher.getRenderer(acquisition.livingAcquired);
@@ -59,15 +60,26 @@ public class RenderEntityAcquisition extends EntityRenderer<EntityAcquisition>
                 {
                     acquisition.hasCaptured = true;
                     acquisition.maxRequiredTendrils = 10;
+                    renderFallbackEntity = true;
                 }
             }
 
             float skinAlpha = Mth.clamp((acquisition.tickCount + partialTicks) / 10, 0F, 1F);
 
-            stack.pushPose();
-            stack.translate(d0, d1, d2);
-            acquisition.acquiredCapture.render(stack, buffer, light, OverlayTexture.NO_OVERLAY, skinAlpha);
-            stack.popPose();
+            if(renderFallbackEntity || acquisition.acquiredCapture.infos.isEmpty())
+            {
+                stack.pushPose();
+                stack.translate(d0, d1, d2);
+                MorphRenderHandler.renderLiving(renderer, acquisition.livingAcquired, stack, buffer, this.entityRenderDispatcher.getPackedLightCoords(acquisition.livingAcquired, partialTicks), partialTicks, Morph.configServer.biomassSkinWhilstInvisible);
+                stack.popPose();
+            }
+            else
+            {
+                stack.pushPose();
+                stack.translate(d0, d1, d2);
+                acquisition.acquiredCapture.render(stack, buffer, light, OverlayTexture.NO_OVERLAY, skinAlpha);
+                stack.popPose();
+            }
         }
         model.render(acquisition, partialTicks, stack, buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(acquisition))), light, LivingEntityRenderer.getOverlayCoords(acquisition.livingOrigin, 0F));
     }

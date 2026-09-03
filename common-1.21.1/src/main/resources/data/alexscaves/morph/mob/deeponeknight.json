@@ -1,0 +1,20 @@
+﻿{
+    "forEntity":  "alexscaves:deep_one_knight",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  3.0,
+                       "landMultiplier":  0.85
+                   },
+                   {
+                       "type":  "traitStepHeight",
+                       "amount":  1.0
+                   }
+               ]
+}

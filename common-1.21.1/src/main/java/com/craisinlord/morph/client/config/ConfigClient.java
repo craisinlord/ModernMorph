@@ -14,7 +14,6 @@ import com.craisinlord.morph.common.resource.ResourceHandler;
 import net.minecraft.client.resources.language.I18n;
 
 import javax.annotation.Nonnull;
-import java.io.IOException;
 
 public class ConfigClient extends ConfigBase
 {
@@ -91,28 +90,10 @@ public class ConfigClient extends ConfigBase
                 ResourceHandler.reloadAllResources();
                 WindowPopup.popup(item.getWorkspace(), 0.6D, 0.6D, null, I18n.get("config.morph.resources.reload.success"));
             });
-            button.setTooltip(I18n.get("config.morph.resources.reload.reextract.desc"));
+            button.setTooltip(I18n.get("config.morph.resources.reload.desc"));
             button.setSize(80, 14);
             button.setConstraint(new Constraint(button).top(item, Constraint.Property.Type.TOP, 3).bottom(item, Constraint.Property.Type.BOTTOM, 3).right(item, Constraint.Property.Type.RIGHT, 8));
             item.addElement(button);
-
-            ElementButton<?> button1 = new ElementButton<>(item, "config.morph.resources.reload.reextract", btn ->
-            {
-                try
-                {
-                    ResourceHandler.extractFiles(ResourceHandler.getMorphDir().resolve(ResourceHandler.MOB_SUPPORT_VERSION + ".extracted"));
-                    ResourceHandler.reloadAllResources();
-                    WindowPopup.popup(item.getWorkspace(), 0.6D, 0.6D, null, I18n.get("config.morph.resources.reload.success"));
-                }
-                catch(IOException e)
-                {
-                    e.printStackTrace();
-                }
-            });
-            button1.setTooltip(I18n.get("config.morph.resources.reload.reextract.desc"));
-            button1.setSize(80, 14);
-            button1.setConstraint(new Constraint(button1).top(item, Constraint.Property.Type.TOP, 3).bottom(item, Constraint.Property.Type.BOTTOM, 3).right(button, Constraint.Property.Type.LEFT, 4));
-            item.addElement(button1);
 
             return false; //we still want the button to generate, this is a hook in.
         });
