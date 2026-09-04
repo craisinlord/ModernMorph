@@ -1,0 +1,1 @@
+{"forEntity":"cataclysm:koboleton","traits":[{"type":"traitHostile"},{"type":"abilityCataclysmMeleeAction","nativeClassName":"com.github.L_Ender.cataclysm.entity.AnimationMonster.Koboleton_Entity","lineAttack":true,"range":3.5,"radius":1.2,"damage":5.0,"knockback":0.5,"cooldown":35,"soundEventId":"cataclysm:koboleton_ambient","slot":1}]}

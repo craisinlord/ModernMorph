@@ -16,6 +16,7 @@ import com.craisinlord.morph.common.mob.TraitHandler;
 import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.packet.*;
 import com.craisinlord.morph.ichunutil.common.network.PacketChannel;
+import com.craisinlord.morph.neoforge.compat.BridgeCompatTraits;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -51,13 +52,16 @@ public class MorphNeoForge
         bus.addListener(this::processIMC);
         bus.addListener(this::finishLoading);
 
+        NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+
         NeoForge.EVENT_BUS.register(eventHandlerServer = new NeoForgeEventHandlerServer());
 
         MorphApi.setApiImpl(MorphHandler.INSTANCE);
 
         NeoForgeTraits.register();
+        BridgeCompatTraits.register();
 
-        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "4",
+        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "5",
                 PacketPlayerData.class,
                 PacketRequestMorphInfo.class,
                 PacketMorphInfo.class,
@@ -70,7 +74,8 @@ public class MorphNeoForge
                 PacketInvalidateClientHealth.class,
                 PacketOpenGenerator.class,
                 PacketAbility.class,
-                PacketTriggerAnimation.class
+                PacketTriggerAnimation.class,
+                PacketSyncNativeAbilityState.class
         );
         Morph.channel.register();
 
@@ -230,6 +235,11 @@ public class MorphNeoForge
     private void finishLoading(FMLLoadCompleteEvent event)
     {
         com.craisinlord.morph.common.resource.ResourceHandler.loadResources();
+    }
+
+    private void onAddReloadListeners(net.neoforged.neoforge.event.AddReloadListenerEvent event)
+    {
+        event.addListener(new com.craisinlord.morph.common.mob.MobDataReloadListener());
     }
 
     public static class Sounds

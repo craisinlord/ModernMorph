@@ -1,0 +1,58 @@
+package com.craisinlord.morph.neoforge.compat;
+
+import com.iafenvoy.iceandfire.entity.StymphalianFeatherEntity;
+import com.iafenvoy.iceandfire.registry.IafEntities;
+import com.iafenvoy.iceandfire.registry.IafSounds;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+
+public class IceAndFireStymphalianFeatherAbility extends BridgeAbility<IceAndFireStymphalianFeatherAbility>
+{
+    public Integer count;
+    public Double velocity;
+
+    public IceAndFireStymphalianFeatherAbility()
+    {
+        type = "abilityIceAndFireStymphalianFeathers";
+    }
+
+    @Override
+    public void addHooks()
+    {
+        if(cooldown == null) cooldown = 35;
+        if(count == null) count = 5;
+        if(velocity == null) velocity = 1.6D;
+        super.addHooks();
+    }
+
+    @Override
+    protected boolean use(ServerPlayer player)
+    {
+        if(!(player.level() instanceof ServerLevel serverLevel))
+        {
+            return false;
+        }
+        int shots = Math.max(1, count);
+        for(int i = 0; i < shots; i++)
+        {
+            StymphalianFeatherEntity feather = new StymphalianFeatherEntity(IafEntities.STYMPHALIAN_FEATHER.get(), serverLevel, player);
+            feather.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
+            float yawOffset = (i - (shots - 1) / 2.0F) * 6.0F;
+            feather.shootFromRotation(player, player.getXRot(), player.getYRot() + yawOffset, 0.0F, velocity.floatValue(), 2.0F);
+            serverLevel.addFreshEntity(feather);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), IafSounds.STYMPHALIAN_BIRD_ATTACK.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        return true;
+    }
+
+    @Override
+    public IceAndFireStymphalianFeatherAbility copy()
+    {
+        IceAndFireStymphalianFeatherAbility ability = new IceAndFireStymphalianFeatherAbility();
+        copyBridgeFieldsTo(ability);
+        ability.count = this.count;
+        ability.velocity = this.velocity;
+        return ability;
+    }
+}

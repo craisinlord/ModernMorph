@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "iceandfire:sea_serpent",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  4.0,
+                       "landMultiplier":  0.2
+                   },
+                   {
+                       "type":  "abilityIceAndFireDragonCharge",
+                       "element":  "sea_serpent",
+                       "cooldown":  45,
+                       "range":  40.0,
+                       "speed":  0.20,
+                       "slot":  1
+                   }
+               ]
+}

@@ -29,6 +29,18 @@ java {
 
 dependencies {
     implementation "com.electronwill.night-config:toml:3.8.3"
+
+    compileOnly ":alexsmobs-1.22.9"
+    compileOnly ":alexscaves-2.0.2"
+    compileOnly ":iceandfire-2.1-beta.3"
+    compileOnly ":cataclysm-551586-8364209"
+    compileOnly ":sable-neoforge-1.21.1-2.0.3"
+    compileOnly "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4"
+
+    def antarchyJar = rootProject.file('../Antarchy 1.21.1/neoforge-1.21.1/build/libs/antarchy-1.1.1+1.21.1-neoforge.jar')
+    if (antarchyJar.exists()) {
+        compileOnly files(antarchyJar)
+    }
 }
 
 tasks.withType(ProcessResources).configureEach {

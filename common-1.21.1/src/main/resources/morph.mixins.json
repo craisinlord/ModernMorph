@@ -17,6 +17,7 @@
     "WalkAnimationStateAccessor"
   ],
   "client": [
+    "CameraMixin",
     "ModelRendererMixin",
     "PlayerRendererMixin"
   ],

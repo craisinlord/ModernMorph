@@ -7,9 +7,11 @@ import com.craisinlord.morph.common.morph.MorphHandler;
 import com.craisinlord.morph.common.packet.*;
 import com.craisinlord.morph.ichunutil.common.network.PacketChannel;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.sounds.SoundEvent;
 
 public class MorphFabric implements ModInitializer {
@@ -23,7 +25,7 @@ public class MorphFabric implements ModInitializer {
 
         MorphApi.setApiImpl(MorphHandler.INSTANCE);
 
-        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "4",
+        Morph.channel = new PacketChannel(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "morph_info"), "5",
                 PacketPlayerData.class,
                 PacketRequestMorphInfo.class,
                 PacketMorphInfo.class,
@@ -36,11 +38,14 @@ public class MorphFabric implements ModInitializer {
                 PacketInvalidateClientHealth.class,
                 PacketOpenGenerator.class,
                 PacketAbility.class,
-                PacketTriggerAnimation.class
+                PacketTriggerAnimation.class,
+                PacketSyncNativeAbilityState.class
         );
         Morph.channel.register();
 
         new FabricEventHandlerServer().register();
+
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new FabricMobDataReloadListener());
 
         com.craisinlord.morph.common.resource.ResourceHandler.loadResources();
     }

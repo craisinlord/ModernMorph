@@ -1,0 +1,20 @@
+﻿{
+    "forEntity":  "iceandfire:hydra",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitStepHeight",
+                       "amount":  1.0
+                   },
+                   {
+                       "type":  "abilityIceAndFireDragonCharge",
+                       "element":  "hydra",
+                       "cooldown":  60,
+                       "range":  36.0,
+                       "speed":  0.18,
+                       "slot":  1
+                   }
+               ]
+}

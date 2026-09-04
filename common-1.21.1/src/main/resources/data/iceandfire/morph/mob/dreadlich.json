@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "iceandfire:dread_lich",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitUndead"
+                   },
+                   {
+                       "type":  "abilityIceAndFireDreadLichSummon",
+                       "nativeClassName":  "com.iafenvoy.iceandfire.entity.DreadLichEntity",
+                       "animationFieldName":  "ANIMATION_SUMMON",
+                       "count":  2,
+                       "spawnRadius":  4.0,
+                       "lineAttack":  true,
+                       "range":  16.0,
+                       "radius":  1.2,
+                       "cooldown":  180,
+                       "soundEventId":  "iceandfire:dread_lich_summon",
+                       "slot":  1
+                   }
+               ]
+}

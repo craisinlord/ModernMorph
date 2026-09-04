@@ -24,13 +24,13 @@ public class MorphFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityType<EntityAcquisition> acquisitionType = EntityType.Builder.<EntityAcquisition>of(EntityAcquisition::new, MobCategory.MISC)
                 .sized(0.1F, 0.1F)
-                .build("acquisition");
+                .build(null);
         Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "acquisition"), acquisitionType);
         Morph.acquisitionEntityType = acquisitionType;
 
         EntityType<EntityBiomassAbility> biomassAbilityType = EntityType.Builder.<EntityBiomassAbility>of(EntityBiomassAbility::new, MobCategory.MISC)
                 .sized(0.1F, 0.1F)
-                .build("biomass_ability");
+                .build(null);
         Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "biomass_ability"), biomassAbilityType);
         Morph.biomassAbilityEntityType = biomassAbilityType;
 
