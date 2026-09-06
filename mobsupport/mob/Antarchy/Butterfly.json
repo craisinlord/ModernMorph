@@ -1,7 +1,0 @@
-{
-  "forEntity": "antarchy:butterfly",
-  "traits": [
-    { "type": "traitFallNegate" },
-    { "type": "abilityFlight", "slowdownInWater": true }
-  ]
-}
