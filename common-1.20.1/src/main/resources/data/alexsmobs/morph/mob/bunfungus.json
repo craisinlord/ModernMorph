@@ -1,0 +1,22 @@
+﻿{
+    "forEntity":  "alexsmobs:bunfungus",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsBunfungusSlam",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityBunfungus",
+                       "animationFieldName":  "ANIMATION_SLAM",
+                       "radius":  5.0,
+                       "damage":  8.0,
+                       "knockback":  1.4,
+                       "cooldown":  70,
+                       "soundEventId":  "alexsmobs:bunfungus_attack",
+                       "slot":  1
+                   }
+               ]
+}

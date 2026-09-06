@@ -1,0 +1,29 @@
+﻿{
+    "forEntity":  "alexsmobs:rocky_roller",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsRockyRollerRoll",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityRockyRoller",
+                       "trueBooleanMethods":  [
+                                                  "setRolling",
+                                                  "setAngry"
+                                              ],
+                       "lineAttack":  true,
+                       "range":  10.0,
+                       "radius":  2.0,
+                       "damage":  7.0,
+                       "knockback":  1.0,
+                       "selfMotion":  true,
+                       "selfMotionForward":  1.3,
+                       "cooldown":  80,
+                       "soundEventId":  "alexsmobs:rocky_roller_earthquake",
+                       "slot":  1
+                   }
+               ]
+}

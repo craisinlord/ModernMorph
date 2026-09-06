@@ -1,0 +1,52 @@
+﻿{
+    "forEntity":  "alexsmobs:bald_eagle",
+    "traits":  [
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAlexsMobsBaldEagleTackle",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityBaldEagle",
+                       "trueBooleanMethods":  [
+                                                  "setFlying",
+                                                  "setTackling"
+                                              ],
+                       "lineAttack":  true,
+                       "range":  7.0,
+                       "radius":  1.3,
+                       "damage":  5.0,
+                       "knockback":  0.8,
+                       "selfMotion":  true,
+                       "selfMotionForward":  1.5,
+                       "selfMotionUp":  0.2,
+                       "cooldown":  60,
+                       "soundEventId":  "alexsmobs:bald_eagle_idle",
+                       "slot":  1
+                   }
+               ],
+    "animationProfile":  {
+                             "controllerName":  "main_controller",
+                             "idle":  "idle",
+                             "walk":  "walk",
+                             "run":  "run",
+                             "fly":  "fly",
+                             "swim":  "swim",
+                             "fall":  "fly",
+                             "triggerOnStateChange":  false,
+                             "stateBooleanSetters":  {
+                                                         "default":  {
+                                                                         "setFlying":  false
+                                                                     },
+                                                         "fly":  {
+                                                                     "setFlying":  true
+                                                                 },
+                                                         "fall":  {
+                                                                      "setFlying":  true
+                                                                  }
+                                                     }
+                         }
+}

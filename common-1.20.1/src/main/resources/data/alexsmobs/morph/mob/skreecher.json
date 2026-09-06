@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "alexsmobs:skreecher",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsSkreecherClap",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntitySkreecher",
+                       "trueBooleanMethods":  [
+                                                  "setClapping"
+                                              ],
+                       "radius":  8.0,
+                       "damage":  4.0,
+                       "knockback":  0.8,
+                       "effectId":  "minecraft:darkness",
+                       "effectDuration":  100,
+                       "effectAmplifier":  0,
+                       "cooldown":  100,
+                       "soundEventId":  "alexsmobs:skreecher_clap",
+                       "slot":  1
+                   }
+               ]
+}

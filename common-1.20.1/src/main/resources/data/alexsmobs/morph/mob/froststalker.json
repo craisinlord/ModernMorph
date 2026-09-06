@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexsmobs:froststalker",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "ice_shard",
+                       "cooldown":  45,
+                       "range":  34.0,
+                       "velocity":  1.55,
+                       "slot":  1
+                   }
+               ]
+}

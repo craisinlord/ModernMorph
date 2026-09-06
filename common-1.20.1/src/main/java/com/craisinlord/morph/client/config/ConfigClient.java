@@ -1,0 +1,130 @@
+package com.craisinlord.morph.client.config;
+
+import com.craisinlord.morph.Constants;
+import com.craisinlord.morph.client.render.InteractionHandHandler;
+
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.WindowPopup;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.constraint.Constraint;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.*;
+import com.craisinlord.morph.ichunutil.client.gui.config.WorkspaceConfigs;
+import com.craisinlord.morph.ichunutil.common.config.ConfigBase;
+import com.craisinlord.morph.ichunutil.common.config.annotations.CategoryDivider;
+import com.craisinlord.morph.ichunutil.common.config.annotations.Prop;
+import com.craisinlord.morph.common.resource.ResourceHandler;
+import net.minecraft.client.resources.language.I18n;
+
+import javax.annotation.Nonnull;
+
+public class ConfigClient extends ConfigBase
+{
+    @CategoryDivider(name = "clientOnly")
+    @Prop(min = 0)
+    public int selectorDistanceFromTop = 30;
+
+    @Prop(min = 0, max = 30)
+    public double selectorScale = 1D;
+
+    public boolean selectorAllowMouseControl = true;
+
+    @Prop(min = 0D, max = 1D)
+    public double radialScale = 0.75D;
+
+    @Prop(min = 0, max = 3)
+    public int acquisitionPlayAnimation = 3; //0 = no, 1 = morph, 2 = biomass, 3 = all
+
+    @Prop(min = 3, max = 100)
+    public int acquisitionTendrilMaxChild = 10; //also estimated ticks to get to entity at max
+
+    @Prop(min = 0, max = 100)
+    public int acquisitionTendrilPartOpacity = 5;
+
+    public boolean morphAllowHandOverride = true;
+
+    public boolean morphDisableRidingPlayerRenderInFirstPerson = true;
+
+    @Prop(min = 0, max = 2)
+    public int biomassBarMode = 1;
+
+    @Prop(min = 0, max = 2, guiElementOverride = "Morph:reloadResources")//we're mounting this to add a button underneath
+    public int guiMinecraftStyle = 2;
+
+    public ConfigClient()
+    {
+        super(Constants.MOD_ID + "-client.toml");
+    }
+
+    @Override
+    public <T extends ConfigBase> T init()
+    {
+        GUI_ELEMENT_OVERRIDES.put("Morph:reloadResources", (valueObj, itemOriObj) -> {
+            WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised value = (WorkspaceConfigs.ConfigInfo.ValueWrapperLocalised) valueObj;
+            ElementList.Item<?> itemOri = (ElementList.Item<?>) itemOriObj;
+
+            ElementList.Item<?> item = itemOri.parentFragment.addItem(value).setBorderSize(0);
+            item.setSelectionHandler(itemObj -> {
+                if(itemObj.selected)
+                {
+                    for(Element<?> element : itemObj.elements)
+                    {
+                        if(element instanceof ElementTextWrapper || element instanceof ElementPadding)
+                        {
+                            continue;
+                        }
+                        element.parentFragment.setFocused(element);
+                        element.mouseClicked(element.getLeft() + element.getWidth() / 2D, element.getTop() + element.getHeight() / 2D, 0);
+                        element.mouseReleased(element.getLeft() + element.getWidth() / 2D, element.getTop() + element.getHeight() / 2D, 0);
+                        break;
+                    }
+                }
+            });
+            ElementTextWrapper wrapper = new ElementTextWrapper(item).setText(I18n.get("config.morph.resources.reload.desc"));
+            wrapper.setConstraint(new Constraint(wrapper).left(item, Constraint.Property.Type.LEFT, 3).right(item, Constraint.Property.Type.RIGHT, 90));
+            wrapper.setTooltip(value.desc);
+            item.addElement(wrapper);
+            ElementPadding padding = new ElementPadding(item, 0, 20);
+            padding.setConstraint(new Constraint(padding).right(item, Constraint.Property.Type.RIGHT, 0));
+            item.addElement(padding);
+
+            ElementButton<?> button = new ElementButton<>(item, "config.morph.resources.reload.btn", btn ->
+            {
+                ResourceHandler.reloadAllResources();
+                WindowPopup.popup(item.getWorkspace(), 0.6D, 0.6D, null, I18n.get("config.morph.resources.reload.success"));
+            });
+            button.setTooltip(I18n.get("config.morph.resources.reload.desc"));
+            button.setSize(80, 14);
+            button.setConstraint(new Constraint(button).top(item, Constraint.Property.Type.TOP, 3).bottom(item, Constraint.Property.Type.BOTTOM, 3).right(item, Constraint.Property.Type.RIGHT, 8));
+            item.addElement(button);
+
+            return false; //we still want the button to generate, this is a hook in.
+        });
+
+        return super.init();
+    }
+
+    @Override
+    public void onConfigLoaded()
+    {
+        InteractionHandHandler.setState(morphAllowHandOverride);
+    }
+
+    @Nonnull
+    @Override
+    public String getModId()
+    {
+        return Constants.MOD_ID;
+    }
+
+    @Nonnull
+    @Override
+    public String getConfigName()
+    {
+        return Constants.MOD_NAME;
+    }
+
+    @Nonnull
+    @Override
+    public ConfigBase.ConfigType getConfigType()
+    {
+        return ConfigBase.ConfigType.CLIENT;
+    }
+}
