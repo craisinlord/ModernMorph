@@ -1,0 +1,1 @@
+{"forEntity":"cataclysm:netherite_ministrosity","traits":[{"type":"traitImmunityFire"},{"type":"traitFallNegate"},{"type":"abilityCataclysmMeleeAction","nativeClassName":"com.github.L_Ender.cataclysm.entity.Pet.Netherite_Ministrosity_Entity","radius":2.4,"damage":5.0,"knockback":0.6,"cooldown":45,"soundEventId":"cataclysm:ministrosity_hurt","slot":1}]}

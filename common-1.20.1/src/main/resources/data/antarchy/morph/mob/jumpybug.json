@@ -1,0 +1,14 @@
+﻿{
+    "forEntity":  "antarchy:jumpy_bug",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityClimb"
+                   }
+               ]
+}

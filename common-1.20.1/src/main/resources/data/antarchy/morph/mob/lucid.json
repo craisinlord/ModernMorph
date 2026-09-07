@@ -1,0 +1,27 @@
+﻿{
+    "forEntity":  "antarchy:lucid",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitImmunityFire"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAntarchyLucidBoltBurst",
+                       "range":  40.0,
+                       "velocity":  0.71,
+                       "shots":  3,
+                       "spread":  0.12,
+                       "cooldown":  52,
+                       "slot":  1
+                   }
+               ]
+}

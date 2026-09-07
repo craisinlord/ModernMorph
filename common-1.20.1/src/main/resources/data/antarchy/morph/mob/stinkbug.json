@@ -1,0 +1,11 @@
+﻿{
+    "forEntity":  "antarchy:stink_bug",
+    "traits":  [
+                   {
+                       "type":  "abilityMobEffectAttack",
+                       "effectId":  "minecraft:nausea",
+                       "duration":  60,
+                       "amplifier":  0
+                   }
+               ]
+}
