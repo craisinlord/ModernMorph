@@ -1,0 +1,160 @@
+import org.gradle.util.GradleVersion
+
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.32'
+    }
+}
+
+plugins {
+    id 'java-library'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+base {
+    archivesName = "${mod_id}-forge-1.20.1"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    withSourcesJar()
+}
+
+def canApplyForgeGradle = GradleVersion.current() < GradleVersion.version('9.0')
+
+if(canApplyForgeGradle) {
+    apply plugin: 'net.minecraftforge.gradle'
+
+    minecraft {
+        mappings channel: 'official', version: '1.20.1'
+
+        runs {
+            client {
+                workingDirectory project.file('run')
+                property 'forge.logging.markers', 'REGISTRIES'
+                property 'forge.logging.console.level', 'debug'
+                mods {
+                    "${mod_id}" {
+                        source sourceSets.main
+                    }
+                }
+            }
+
+            server {
+                workingDirectory project.file('run')
+                property 'forge.logging.markers', 'REGISTRIES'
+                property 'forge.logging.console.level', 'debug'
+                mods {
+                    "${mod_id}" {
+                        source sourceSets.main
+                    }
+                }
+            }
+        }
+    }
+} else {
+    logger.lifecycle('Skipping ForgeGradle for :forge-1.20.1 because ForgeGradle 6 does not support Gradle 9+. Use a Gradle 8 wrapper for Forge 1.20.1 backport builds.')
+}
+
+dependencies {
+    if(canApplyForgeGradle) {
+        minecraft "net.minecraftforge:forge:1.20.1-${forge_version_1_20_1}"
+    }
+
+    implementation "com.electronwill.night-config:toml:3.8.3"
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly "software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9"
+    compileOnly files(rootProject.file('libs/cataclysm-551586-8246047.jar'))
+    if(canApplyForgeGradle) {
+        compileOnly fg.deobf("curse.maven:ice-and-fire-1040076:8610368")
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    var replaceProperties = [
+        version        : project.version,
+        mod_id         : mod_id,
+        mod_name       : mod_name,
+        mod_description: mod_description,
+        mod_authors    : mod_authors,
+        mod_license    : mod_license
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching('META-INF/mods.toml') {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(Copy).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs project(':common-1.20.1').sourceSets.main.java.srcDirs
+            exclude 'com/craisinlord/morph/forge/compat/AlexsCavesLicowitchSpellAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsCavesMagnetronPullAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsCavesProjectileAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsCavesTremorzillaBeamAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsMobsProjectileAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsMobsSkunkSprayAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AlexsMobsStraddlerLaunchAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyBrutalflySpitAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyEmperorScorpionHardenAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyLucidBoltBurstAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyNightmareBiteAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyNightmarePortalAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchySpitBugSpitAbility.java'
+            exclude 'com/craisinlord/morph/forge/compat/AntarchyToreterrorWaterCannonAbility.java'
+        }
+        resources {
+            srcDir project(':common-1.20.1').sourceSets.main.resources.srcDirs
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = rootProject.group
+            artifactId = project.base.archivesName.get()
+            version = project.version
+
+            artifact jar
+            artifact sourcesJar
+
+            pom {
+                name = "${mod_name} (Forge 1.20.1)"
+                description = mod_description
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'LocalMaven'
+            url = findProperty('mavenRepoPath') ? uri(findProperty('mavenRepoPath')) : uri(new File(rootProject.layout.buildDirectory.get().asFile, 'maven-repo'))
+        }
+        maven {
+            name = 'Forgejo'
+            url = uri('https://maven.example.invalid/replace-me')
+            credentials {
+                username = findProperty('forgejoActor') ?: System.getenv('FORGEJO_ACTOR')
+                password = findProperty('forgejoToken') ?: System.getenv('FORGEJO_TOKEN')
+            }
+        }
+    }
+}
