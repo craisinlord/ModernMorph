@@ -1,0 +1,64 @@
+package com.craisinlord.morph.common.resource;
+
+import com.craisinlord.morph.Constants;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.craisinlord.morph.api.mob.trait.Trait;
+import com.craisinlord.morph.common.mob.TraitHandler;
+import com.craisinlord.morph.common.morph.nbt.NbtHandler;
+import com.craisinlord.morph.platform.PlatformHelper;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class ResourceHandler
+{
+    public static final Gson GSON = new GsonBuilder()
+            .registerTypeAdapter(Trait.class, new TraitHandler.TraitDeserialiser())
+            .setPrettyPrinting().disableHtmlEscaping().create();
+    public static final Gson GSON_MINIFY = new GsonBuilder().disableHtmlEscaping().create();
+
+
+    private static Path morphDir;
+    private static boolean init;
+    public static synchronized boolean setupEnv()
+    {
+        if(!init)
+        {
+            init = true;
+
+            try
+            {
+                morphDir = PlatformHelper.getInstance().getConfigDir().resolve(Constants.MOD_ID);
+                if(!Files.exists(morphDir)) Files.createDirectory(morphDir);
+            }
+            catch(IOException e)
+            {
+                Constants.LOGGER.error("Error initialising Morph resources!", e);
+                return false;
+            }
+        }
+        return init;
+    }
+
+    public static synchronized void loadResources() //should be initialised in FMLLoadCompleteEvent stage
+    {
+        //This data is reliant on Class names.
+        NbtHandler.loadNbtModifiers();
+
+        //                loadBiomassUpgrades(); //TODO propagate the upgrades to the players if there are players connected
+        //TODO just load up the biomass upgrades when server starts. sync with client.
+    }
+
+    public static Path getMorphDir()
+    {
+        return morphDir;
+    }
+
+    public static void reloadAllResources()
+    {
+        loadResources();
+    }
+}

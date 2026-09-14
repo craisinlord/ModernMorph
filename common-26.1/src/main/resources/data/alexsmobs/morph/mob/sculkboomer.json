@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexsmobs:sculk_boomer",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "fart",
+                       "cooldown":  70,
+                       "range":  16.0,
+                       "velocity":  0.9,
+                       "slot":  1
+                   }
+               ]
+}

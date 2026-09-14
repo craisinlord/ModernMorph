@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexscaves:hullbreaker",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  4.0,
+                       "landMultiplier":  0.1
+                   }
+               ]
+}

@@ -1,0 +1,19 @@
+﻿{
+    "forEntity":  "alexsmobs:guster",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "sand_shot",
+                       "cooldown":  35,
+                       "range":  32.0,
+                       "velocity":  1.4,
+                       "slot":  1
+                   }
+               ]
+}

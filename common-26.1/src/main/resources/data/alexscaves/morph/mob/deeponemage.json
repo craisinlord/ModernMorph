@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "alexscaves:deep_one_mage",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  3.0,
+                       "landMultiplier":  0.85
+                   },
+                   {
+                       "type":  "abilityAlexsCavesProjectile",
+                       "projectile":  "water_bolt",
+                       "cooldown":  45,
+                       "range":  36.0,
+                       "velocity":  1.4,
+                       "slot":  1
+                   }
+               ]
+}

@@ -1,0 +1,30 @@
+﻿{
+    "forEntity":  "alexsmobs:mimic_octopus",
+    "traits":  [
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitMoistSkin",
+                       "maxMoistness":  2400
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  1.3,
+                       "landMultiplier":  0.45,
+                       "doNotAffectFog":  false
+                   },
+                   {
+                       "type":  "abilityAlexsMobsMimicOctopusMimic",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityMimicOctopus",
+                       "noArgMethods":  [
+                                            "mimicEnvironment"
+                                        ],
+                       "radius":  0.0,
+                       "damage":  0.0,
+                       "cooldown":  80,
+                       "soundEventId":  "alexsmobs:mimic_octopus_idle",
+                       "slot":  1
+                   }
+               ]
+}

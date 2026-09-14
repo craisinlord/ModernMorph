@@ -1,0 +1,17 @@
+﻿{
+    "forEntity":  "alexscaves:licowitch",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsCavesLicowitchSpell",
+                       "nativeClassName":  "com.github.alexmodguy.alexscaves.server.entity.living.LicowitchEntity",
+                       "animationFieldName":  "ANIMATION_SPELL_0",
+                       "range":  16.0,
+                       "cooldown":  140,
+                       "soundEventId":  "alexscaves:licowitch_cast_hex",
+                       "slot":  1
+                   }
+               ]
+}

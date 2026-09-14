@@ -1,0 +1,32 @@
+﻿{
+    "forEntity":  "alexsmobs:giant_squid",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  1.4,
+                       "landMultiplier":  0.25,
+                       "doNotAffectFog":  false
+                   },
+                   {
+                       "type":  "abilityAlexsMobsGiantSquidGrab",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityGiantSquid",
+                       "trueBooleanMethods":  [
+                                                  "setGrabbing"
+                                              ],
+                       "lineAttack":  true,
+                       "range":  12.0,
+                       "radius":  2.0,
+                       "damage":  6.0,
+                       "pullStrength":  1.1,
+                       "cooldown":  80,
+                       "soundEventId":  "alexsmobs:giant_squid_tentacle",
+                       "slot":  1
+                   }
+               ]
+}
