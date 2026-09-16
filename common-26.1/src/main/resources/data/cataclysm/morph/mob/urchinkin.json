@@ -1,0 +1,1 @@
+{"forEntity":"cataclysm:urchinkin","traits":[{"type":"traitHostile"},{"type":"traitWaterBreather"},{"type":"traitSwimmer","swimSpeed":0.04},{"type":"abilityCataclysmProjectile","projectile":"urchin_spike","velocity":1.35,"damage":5.0,"cooldown":45,"soundEventId":"cataclysm:urchinkin_hurt","slot":1}]}

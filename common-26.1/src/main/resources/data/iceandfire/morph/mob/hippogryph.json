@@ -1,0 +1,33 @@
+{
+    "forEntity":  "iceandfire:hippogryph",
+    "traits":  [
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlightFlap",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "upgradeFor":  "abilityFlightFlap",
+                       "slowdownInWater":  true
+                   }
+               ],
+    "animationProfile":  {
+                             "stateBooleanSetters":  {
+                                                         "default":  {
+                                                                         "setFlying":  false,
+                                                                         "setHovering":  false
+                                                                     },
+                                                         "fly":  {
+                                                                     "setFlying":  true,
+                                                                     "setHovering":  false
+                                                                 },
+                                                         "fall":  {
+                                                                      "setFlying":  true,
+                                                                      "setHovering":  false
+                                                                  }
+                                                     }
+                         }
+}

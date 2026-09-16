@@ -1,0 +1,33 @@
+﻿{
+    "forEntity":  "iceandfire:siren",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitWaterBreather"
+                   },
+                   {
+                       "type":  "traitSwimmer",
+                       "swimMultiplier":  1.4,
+                       "landMultiplier":  0.75,
+                       "doNotAffectFog":  false
+                   },
+                   {
+                       "type":  "abilityIceAndFireSirenSong",
+                       "nativeClassName":  "com.iafenvoy.iceandfire.entity.SirenEntity",
+                       "trueBooleanMethods":  [
+                                                  "setSinging"
+                                              ],
+                       "radius":  10.0,
+                       "damage":  0.0,
+                       "pullStrength":  0.8,
+                       "effectId":  "minecraft:nausea",
+                       "effectDuration":  140,
+                       "effectAmplifier":  0,
+                       "cooldown":  140,
+                       "soundEventId":  "iceandfire:siren_song",
+                       "slot":  1
+                   }
+               ]
+}

@@ -1,0 +1,21 @@
+﻿{
+    "forEntity":  "antarchy:creeping_horror",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitStepHeight",
+                       "amount":  1.0
+                   },
+                   {
+                       "type":  "abilityAreaDamage",
+                       "radius":  2.5,
+                       "damage":  5.0,
+                       "knockback":  0.5,
+                       "cooldown":  20,
+                       "soundEventId":  "antarchy:creeping_horror_bite",
+                       "slot":  1
+                   }
+               ]
+}
