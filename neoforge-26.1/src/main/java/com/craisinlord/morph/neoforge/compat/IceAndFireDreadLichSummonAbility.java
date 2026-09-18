@@ -1,0 +1,88 @@
+package com.craisinlord.morph.neoforge.compat;
+
+import com.iafenvoy.iceandfire.entity.DreadLichEntity;
+import com.iafenvoy.iceandfire.registry.IafSounds;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EntitySpawnReason;
+
+public class IceAndFireDreadLichSummonAbility extends BridgeAbility<IceAndFireDreadLichSummonAbility>
+{
+    public Double range;
+    public Integer count;
+    public Double spawnRadius;
+
+    public IceAndFireDreadLichSummonAbility()
+    {
+        type = "abilityIceAndFireDreadLichSummon";
+    }
+
+    @Override
+    public void addHooks()
+    {
+        if(cooldown == null) cooldown = 180;
+        if(range == null) range = 16.0D;
+        if(count == null) count = 2;
+        if(spawnRadius == null) spawnRadius = 4.0D;
+        super.addHooks();
+    }
+
+    @Override
+    protected boolean use(ServerPlayer player)
+    {
+        if(!(player.level() instanceof ServerLevel level))
+        {
+            return false;
+        }
+        LivingEntity target = getLookTarget(player, range, 1.4D);
+        if(livingInstance instanceof DreadLichEntity lich)
+        {
+            setNativeAnimation(lich, "ANIMATION_SUMMON");
+            syncNativeState(player, com.craisinlord.morph.common.packet.PacketSyncNativeAbilityState.Op.nativeAnimField("ANIMATION_SUMMON"));
+            if(target != null)
+            {
+                invokeNativeMethod(lich, "performRangedAttack", new Class<?>[] { LivingEntity.class, float.class }, target, 1.0F);
+            }
+            Object minionCount = invokeNativeMethod(lich, "getMinionCount", new Class<?>[0]);
+            int currentMinionCount = minionCount instanceof Integer value ? value : 0;
+            invokeNativeMethod(lich, "setMinionCount", new Class<?>[] { int.class }, Math.max(currentMinionCount, count));
+        }
+        for(int i = 0; i < count; i++)
+        {
+            Entity entity = createEntity("iceandfire:dread_thrall", level, EntitySpawnReason.MOB_SUMMONED);
+            if(entity == null)
+            {
+                continue;
+            }
+            double angle = player.getRandom().nextDouble() * Math.PI * 2.0D;
+            double distance = 1.0D + player.getRandom().nextDouble() * spawnRadius;
+            moveEntity(entity, player.getX() + Math.cos(angle) * distance, player.getY(), player.getZ() + Math.sin(angle) * distance, player.getYRot(), 0.0F);
+            if(entity instanceof Mob mob)
+            {
+                mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
+                if(target != null)
+                {
+                    mob.setTarget(target);
+                }
+            }
+            level.addFreshEntity(entity);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), IafSounds.DREAD_LICH_SUMMON.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        return true;
+    }
+
+    @Override
+    public IceAndFireDreadLichSummonAbility copy()
+    {
+        IceAndFireDreadLichSummonAbility ability = new IceAndFireDreadLichSummonAbility();
+        copyBridgeFieldsTo(ability);
+        ability.range = this.range;
+        ability.count = this.count;
+        ability.spawnRadius = this.spawnRadius;
+        return ability;
+    }
+}
