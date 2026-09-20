@@ -1,0 +1,24 @@
+﻿{
+    "forEntity":  "alexsmobs:murmur_head",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsMobsMurmurHeadLunge",
+                       "nativeClassName":  "com.github.alexthe666.alexsmobs.entity.EntityMurmurHead",
+                       "trueBooleanMethods":  [
+                                                  "setAngry",
+                                                  "setPulledIn"
+                                              ],
+                       "lineAttack":  true,
+                       "range":  9.0,
+                       "radius":  1.8,
+                       "damage":  7.0,
+                       "pullStrength":  0.9,
+                       "cooldown":  60,
+                       "soundEventId":  "alexsmobs:murmur_attack",
+                       "slot":  1
+                   }
+               ]
+}

@@ -1,0 +1,44 @@
+﻿{
+    "forEntity":  "alexsmobs:crimson_mosquito",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   },
+                   {
+                       "type":  "abilityFlight",
+                       "slowdownInWater":  true
+                   },
+                   {
+                       "type":  "abilityAlexsMobsProjectile",
+                       "projectile":  "mosquito_spit",
+                       "cooldown":  45,
+                       "range":  28.0,
+                       "velocity":  1.35,
+                       "slot":  1
+                   }
+               ],
+    "animationProfile":  {
+                             "controllerName":  "main_controller",
+                             "idle":  "idle",
+                             "walk":  "walk",
+                             "run":  "run",
+                             "fly":  "fly",
+                             "swim":  "swim",
+                             "fall":  "fly",
+                             "triggerOnStateChange":  false,
+                             "stateBooleanSetters":  {
+                                                         "default":  {
+                                                                         "setFlying":  false
+                                                                     },
+                                                         "fly":  {
+                                                                     "setFlying":  true
+                                                                 },
+                                                         "fall":  {
+                                                                      "setFlying":  true
+                                                                  }
+                                                     }
+                         }
+}

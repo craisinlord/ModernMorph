@@ -1,0 +1,231 @@
+package com.craisinlord.morph.client.gui.biomass.window.element;
+import com.craisinlord.morph.Morph;
+
+import com.craisinlord.morph.Constants;
+
+import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.Fragment;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.Element;
+import com.craisinlord.morph.ichunutil.client.gui.bns.window.view.element.ElementFertile;
+import com.craisinlord.morph.ichunutil.client.render.RenderHelper;
+import com.craisinlord.morph.api.biomass.BiomassUpgrade;
+import com.craisinlord.morph.api.biomass.BiomassUpgradeInfo;
+import com.craisinlord.morph.client.gui.biomass.window.WindowBiomassUpgrades;
+
+import com.craisinlord.morph.common.biomass.BiomassUpgradeHandler;
+
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Collectors;
+
+public class ElementBiomassUpgrades extends ElementFertile<WindowBiomassUpgrades.ViewBiomassUpgrades>
+{
+    public ArrayList<Element<?>> children = new ArrayList<>();
+    public Random rand = new Random();
+
+    public boolean hasInit = false;
+
+    public int offsetX = 0;
+    public int offsetY = 0;
+
+    public MousePos pos;
+
+    public ArrayList<Element<?>> ripples = new ArrayList<>();
+
+    public ElementBiomassUpgrades(@Nonnull WindowBiomassUpgrades.ViewBiomassUpgrades parent)
+    {
+        super(parent);
+    }
+
+    @Override
+    public void init()
+    {
+        constraint.apply();
+        if(!hasInit)
+        {
+            hasInit = true;
+
+            ArrayList<ElementUpgradeNode> nodes = new ArrayList<>();
+
+            for(BiomassUpgradeInfo value : BiomassUpgradeHandler.BIOMASS_UPGRADES.values())
+            {
+                BiomassUpgrade upgrade = Morph.clientEventHandler.getMorphData().getBiomassUpgrade(value.id);
+                ElementUpgradeNode node = new ElementUpgradeNode(this, value, upgrade, e -> {
+                    ArrayList<ElementUpgradeNode> activeNodes = getActiveNodes();
+                    for(ElementUpgradeNode activeNode : activeNodes)
+                    {
+                        activeNode.toggleState = activeNode == e;
+                    }
+                    ripples.add(e);
+                });
+                nodes.add(node);
+            }
+
+            ElementUpgradeNode theParent = null;
+            for(ElementUpgradeNode childNode : nodes)
+            {
+                if(childNode.upgradeInfo.parentId.equals("root"))
+                {
+                    theParent = childNode; //omg the responsibility
+                    continue;
+                }
+
+                for(ElementUpgradeNode parentNode : nodes)
+                {
+                    if(parentNode.upgradeInfo.id.equals(childNode.upgradeInfo.parentId))
+                    {
+                        childNode.setParentNode(parentNode);
+                        break;
+                    }
+                }
+            }
+
+            if(theParent != null) //it shouldn't!
+            {
+                theParent.setPos((getWidth() - ElementUpgradeNode.SIZE) / 2, (getHeight() - ElementUpgradeNode.SIZE) / 2);
+                theParent.allocateChildPlacements(rand);
+
+                for(ElementUpgradeNode node : nodes)
+                {
+                    children.add(node);
+                }
+            }
+            else
+            {
+                Constants.LOGGER.error("Cannot find root upgrade node!");
+            }
+        }
+        getEventListeners().forEach(Fragment::init);
+        //TODO float the view towards the upgrade you click on?
+    }
+
+    @Override
+    public void tick()
+    {
+        children.removeIf(e -> e instanceof ElementRipple && ((ElementRipple)e).age > 20);
+
+        super.tick();
+
+        for(Element<?> e : ripples)
+        {
+            children.add(0, new ElementRipple(this).setPos(e.posX + e.width / 2, e.posY + e.height / 2));
+        }
+        ripples.clear();
+    }
+
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) //TODO play upgrade sound?
+    {
+        if(renderMinecraftStyle() > 0)
+        {
+            bindTexture(resourceHorse());
+            cropAndStitch(guiGraphics, getLeft() - 1, getTop() - 1, width + 2, height + 2, 2, 79, 17, 90, 54, 256, 256);
+        }
+        else
+        {
+        }
+
+//        RenderHelper.drawColour(stack, 0, 0, 0, 255, getLeft(), getTop(), width, height, -100);
+        // RenderHelper.drawColour(stack, 43, 43, 43, 255, getLeft(), getTop(), width, height, -100); //TODO should the z-index be -100?
+
+        setScissor();
+        children.forEach(item -> {
+            if(item instanceof ElementRipple)
+            {
+                ((ElementRipple)item).render(guiGraphics, mouseX, mouseY, partialTick);
+            }
+        });
+
+        children.forEach(item -> {
+            if(item instanceof ElementUpgradeNode)
+            {
+                ((ElementUpgradeNode)item).renderLines(guiGraphics, partialTick);
+            }
+        });
+
+        children.forEach(item -> {
+            if(item instanceof ElementUpgradeNode && item.getBottom() >= getTop() && item.getTop() < getBottom())
+            {
+                ((ElementUpgradeNode)item).render(guiGraphics, mouseX, mouseY, partialTick);
+            }
+        });
+        resetScissorToParent();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    {
+        if(isMouseOver(mouseX, mouseY))
+        {
+            super.mouseClicked(mouseX, mouseY, button);
+            if(getFocused() == null)
+            {
+                pos = new MousePos((int)mouseX, (int)mouseY);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double distX, double distY)
+    {
+        if(pos != null)
+        {
+            offsetX += (int)mouseX - pos.x;
+            offsetY += (int)mouseY - pos.y;
+
+            //TODO cap the offsets by the nodes?
+
+            pos.x = (int)mouseX;
+            pos.y = (int)mouseY;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    {
+        pos = null;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    public ArrayList<ElementUpgradeNode> getActiveNodes()
+    {
+        ArrayList<ElementUpgradeNode> elementUpgradeNodes = new ArrayList<>();
+        List<Element<?>> collect = children.stream().filter(e -> e instanceof ElementUpgradeNode && ((ElementUpgradeNode)e).isActive()).collect(Collectors.toList());
+        for(Element<?> element : collect)
+        {
+            elementUpgradeNodes.add((ElementUpgradeNode)element);
+        }
+        return elementUpgradeNodes;
+    }
+
+    @Override
+    public List<Element<?>> getEventListeners()
+    {
+        return children;
+    }
+
+    @Override
+    public boolean requireScissor()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean changeFocus(boolean direction) //we can't change focus on this
+    {
+        return false;
+    }
+
+    @Override
+    public int getBorderSize()
+    {
+        return 0;
+    }
+}

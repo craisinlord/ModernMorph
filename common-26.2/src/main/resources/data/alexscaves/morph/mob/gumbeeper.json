@@ -1,0 +1,16 @@
+﻿{
+    "forEntity":  "alexscaves:gumbeeper",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAlexsCavesProjectile",
+                       "projectile":  "gumball",
+                       "cooldown":  50,
+                       "range":  28.0,
+                       "velocity":  1.2,
+                       "slot":  1
+                   }
+               ]
+}

@@ -1,0 +1,12 @@
+﻿{
+    "forEntity":  "alexsmobs:skunk",
+    "traits":  [
+                   {
+                       "type":  "abilityAlexsMobsSkunkSpray",
+                       "cooldown":  160,
+                       "range":  7.0,
+                       "duration":  120,
+                       "slot":  1
+                   }
+               ]
+}
