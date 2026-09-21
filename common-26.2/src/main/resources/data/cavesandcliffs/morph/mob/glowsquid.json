@@ -1,0 +1,19 @@
+{
+  "forEntity": "cavesandcliffs:glow_squid",
+  "traits": [
+    {
+      "type": "traitSwimmer",
+      "swimMultiplier": 2.0,
+      "landMultiplier": 0.025,
+      "doNotAffectFog": true
+    },
+    {
+      "type": "traitWaterBreather",
+      "suffocatesOnLand": true
+    }
+  ],
+  "animationProfile": {
+    "swimWhenInWater": true,
+    "flyWhenAirborne": false
+  }
+}

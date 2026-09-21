@@ -1,0 +1,14 @@
+﻿{
+    "forEntity":  "antarchy:scorpion",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityMobEffectAttack",
+                       "effectId":  "minecraft:poison",
+                       "duration":  100,
+                       "amplifier":  0
+                   }
+               ]
+}

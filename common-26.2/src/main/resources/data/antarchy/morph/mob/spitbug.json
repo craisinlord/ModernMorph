@@ -1,0 +1,15 @@
+﻿{
+    "forEntity":  "antarchy:spit_bug",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "abilityAntarchySpitBugSpit",
+                       "range":  14.0,
+                       "velocity":  1.05,
+                       "cooldown":  55,
+                       "slot":  1
+                   }
+               ]
+}

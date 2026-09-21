@@ -1,0 +1,11 @@
+﻿{
+    "forEntity":  "antarchy:jerry",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   },
+                   {
+                       "type":  "traitFallNegate"
+                   }
+               ]
+}

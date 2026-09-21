@@ -1,0 +1,8 @@
+﻿{
+    "forEntity":  "antarchy:bomber",
+    "traits":  [
+                   {
+                       "type":  "traitHostile"
+                   }
+               ]
+}
