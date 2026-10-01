@@ -1,10 +1,8 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.SpitBugProjectileEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +10,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class AntarchySpitBugSpitAbility extends BridgeAbility<AntarchySpitBugSpitAbility>
 {
+    private static final String SPIT_BUG_PROJECTILE_ID = "antarchy:spit_bug_projectile";
+    private static final String SPIT_BUG_PROJECTILE_CLASS = "com.craisinlord.antarchy.content.entity.SpitBugProjectileEntity";
+    private static final String SPIT_BUG_SOUND_ID = "antarchy:spit_bug_spit";
+
     public Double range;
     public Double velocity;
 
@@ -51,15 +53,44 @@ public class AntarchySpitBugSpitAbility extends BridgeAbility<AntarchySpitBugSpi
         }
         direction = direction.normalize();
 
-        SpitBugProjectileEntity projectile = new SpitBugProjectileEntity(AntarchyNeoforgeEntites.SPIT_BUG_PROJECTILE.get(), player, serverLevel);
-        projectile.setPos(origin.x, origin.y, origin.z);
-        projectile.shoot(direction.x, direction.y, direction.z, velocity.floatValue(), 0.0F);
-        projectile.setYRot((float)(Mth.atan2(direction.z, direction.x) * (180.0D / Math.PI)) - 90.0F);
-        projectile.setXRot((float)(-(Mth.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)) * (180.0D / Math.PI))));
-        serverLevel.addFreshEntity(projectile);
+        Object projectile = createProjectile(serverLevel, player);
+        if(projectile == null)
+        {
+            return false;
+        }
+        positionEntity(projectile, origin.x, origin.y, origin.z);
+        shootEntity(projectile, direction, velocity.floatValue(), 0.0F);
+        orientEntity(projectile,
+                (float)(Mth.atan2(direction.z, direction.x) * (180.0D / Math.PI)) - 90.0F,
+                (float)(-(Mth.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)) * (180.0D / Math.PI))));
+        addFreshEntity(serverLevel, projectile);
 
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), AntarchySoundEvents.SPIT_BUG_SPIT.get(), SoundSource.PLAYERS, 1.0F, 0.85F + player.getRandom().nextFloat() * 0.15F);
+        SoundEvent sound = resolveSound(SPIT_BUG_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 0.85F + player.getRandom().nextFloat() * 0.15F);
+        }
         return true;
+    }
+
+    private Object createProjectile(ServerLevel level, ServerPlayer player)
+    {
+        try
+        {
+            Class<?> projectileClass = Class.forName(SPIT_BUG_PROJECTILE_CLASS);
+            Object entityType = resolveEntityType(SPIT_BUG_PROJECTILE_ID).orElse(null);
+            if(entityType == null)
+            {
+                return null;
+            }
+            return projectileClass
+                    .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.level.Level.class)
+                    .newInstance(entityType, player, level);
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+            return null;
+        }
     }
 
     @Override

@@ -3,9 +3,12 @@ package com.craisinlord.morph.neoforge.compat;
 import com.craisinlord.morph.api.mob.trait.ability.Ability;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -15,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 public abstract class BridgeAbility<T extends BridgeAbility<T>> extends Ability<T>
@@ -178,6 +182,86 @@ public abstract class BridgeAbility<T extends BridgeAbility<T>> extends Ability<
         {
             return null;
         }
+    }
+
+    protected Optional<EntityType<?>> resolveEntityType(String entityId)
+    {
+        return entityId == null ? Optional.empty() : BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(entityId));
+    }
+
+    protected void positionEntity(Object entity, double x, double y, double z)
+    {
+        invokeAny(entity, new String[] { "setPos", "setPosRaw" }, new Class<?>[] { double.class, double.class, double.class }, x, y, z);
+    }
+
+    protected void orientEntity(Object entity, float yRot, float xRot)
+    {
+        invokeAny(entity, new String[] { "setYRot" }, new Class<?>[] { float.class }, yRot);
+        invokeAny(entity, new String[] { "setXRot" }, new Class<?>[] { float.class }, xRot);
+    }
+
+    protected void moveEntity(Object entity, double x, double y, double z, float yRot, float xRot)
+    {
+        if(!invokeAny(entity, new String[] { "moveTo" }, new Class<?>[] { double.class, double.class, double.class, float.class, float.class }, x, y, z, yRot, xRot))
+        {
+            positionEntity(entity, x, y, z);
+            orientEntity(entity, yRot, xRot);
+        }
+    }
+
+    protected void setEntityDeltaMovement(Object entity, Vec3 movement)
+    {
+        if(!invokeAny(entity, new String[] { "setDeltaMovement" }, new Class<?>[] { Vec3.class }, movement))
+        {
+            invokeAny(entity, new String[] { "shoot" }, new Class<?>[] { double.class, double.class, double.class, float.class, float.class },
+                    movement.x, movement.y, movement.z, (float)movement.length(), 0.0F);
+        }
+    }
+
+    protected void shootEntity(Object entity, Vec3 direction, float velocity, float inaccuracy)
+    {
+        if(!invokeAny(entity, new String[] { "shoot", "shootFromRotation" },
+                new Class<?>[] { double.class, double.class, double.class, float.class, float.class },
+                direction.x, direction.y, direction.z, velocity, inaccuracy))
+        {
+            setEntityDeltaMovement(entity, direction.normalize().scale(velocity));
+        }
+    }
+
+    protected void setEntityOwner(Object entity, Object owner)
+    {
+        if(owner != null)
+        {
+            invokeAny(entity, new String[] { "setOwner" }, new Class<?>[] { owner.getClass() }, owner);
+            invokeAny(entity, new String[] { "setOwner" }, new Class<?>[] { Entity.class }, owner);
+            invokeAny(entity, new String[] { "setOwner" }, new Class<?>[] { LivingEntity.class }, owner);
+        }
+    }
+
+    protected boolean addFreshEntity(ServerLevel level, Object entity)
+    {
+        return entity instanceof Entity mcEntity && level.addFreshEntity(mcEntity);
+    }
+
+    protected boolean invokeAny(Object owner, String[] methodNames, Class<?>[] parameterTypes, Object... args)
+    {
+        if(owner == null)
+        {
+            return false;
+        }
+        for(String methodName : methodNames)
+        {
+            try
+            {
+                Method method = findMethod(owner.getClass(), methodName, parameterTypes);
+                method.invoke(owner, args);
+                return true;
+            }
+            catch(ReflectiveOperationException | RuntimeException ignored)
+            {
+            }
+        }
+        return false;
     }
 
     private Field findField(Class<?> owner, String name) throws NoSuchFieldException

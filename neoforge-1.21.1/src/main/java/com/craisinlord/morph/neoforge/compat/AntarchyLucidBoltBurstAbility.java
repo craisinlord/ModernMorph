@@ -1,10 +1,8 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.lucid.LucidBoltEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +10,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class AntarchyLucidBoltBurstAbility extends BridgeAbility<AntarchyLucidBoltBurstAbility>
 {
+    private static final String LUCID_BOLT_ID = "antarchy:lucid_bolt";
+    private static final String LUCID_BOLT_CLASS = "com.craisinlord.antarchy.content.entity.lucid.LucidBoltEntity";
+    private static final String LUCID_ATTACK_SOUND_ID = "antarchy:lucid_attack";
+
     public Double range;
     public Double velocity;
     public Integer shots;
@@ -64,18 +66,47 @@ public class AntarchyLucidBoltBurstAbility extends BridgeAbility<AntarchyLucidBo
             spawnBolt(serverLevel, player, origin.add(direction.scale(0.75D)), direction);
         }
 
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), AntarchySoundEvents.LUCID_ATTACK.get(), SoundSource.PLAYERS, 0.9F, 1.15F);
+        SoundEvent sound = resolveSound(LUCID_ATTACK_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 0.9F, 1.15F);
+        }
         return true;
     }
 
     private void spawnBolt(ServerLevel serverLevel, ServerPlayer player, Vec3 position, Vec3 direction)
     {
-        LucidBoltEntity bolt = new LucidBoltEntity(AntarchyNeoforgeEntites.LUCID_BOLT.get(), player, serverLevel);
-        bolt.setPos(position.x, position.y, position.z);
-        bolt.shoot(direction.x, direction.y, direction.z, velocity.floatValue(), 0.0F);
-        bolt.setYRot((float)(Mth.atan2(direction.z, direction.x) * (180.0D / Math.PI)) - 90.0F);
-        bolt.setXRot((float)(-(Mth.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)) * (180.0D / Math.PI))));
-        serverLevel.addFreshEntity(bolt);
+        Object bolt = createBolt(serverLevel, player);
+        if(bolt == null)
+        {
+            return;
+        }
+        positionEntity(bolt, position.x, position.y, position.z);
+        shootEntity(bolt, direction, velocity.floatValue(), 0.0F);
+        orientEntity(bolt,
+                (float)(Mth.atan2(direction.z, direction.x) * (180.0D / Math.PI)) - 90.0F,
+                (float)(-(Mth.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)) * (180.0D / Math.PI))));
+        addFreshEntity(serverLevel, bolt);
+    }
+
+    private Object createBolt(ServerLevel level, ServerPlayer player)
+    {
+        try
+        {
+            Class<?> boltClass = Class.forName(LUCID_BOLT_CLASS);
+            Object entityType = resolveEntityType(LUCID_BOLT_ID).orElse(null);
+            if(entityType == null)
+            {
+                return null;
+            }
+            return boltClass
+                    .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.level.Level.class)
+                    .newInstance(entityType, player, level);
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+            return null;
+        }
     }
 
     @Override

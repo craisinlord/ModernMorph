@@ -1,7 +1,5 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.content.entity.nightmare.NightmarePortalEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class AntarchyNightmarePortalAbility extends BridgeAbility<AntarchyNightmarePortalAbility>
 {
+    private static final String NIGHTMARE_PORTAL_ID = "antarchy:nightmare_portal";
+    private static final String NIGHTMARE_PORTAL_CLASS = "com.craisinlord.antarchy.content.entity.nightmare.NightmarePortalEntity";
     private static final int PORTAL_LIFETIME_TICKS = 84;
 
     public Double distance;
@@ -140,9 +140,33 @@ public class AntarchyNightmarePortalAbility extends BridgeAbility<AntarchyNightm
 
     private void spawnPortal(ServerLevel level, Vec3 pos, float yaw)
     {
-        NightmarePortalEntity portal = new NightmarePortalEntity(AntarchyNeoforgeEntites.NIGHTMARE_PORTAL.get(), level);
-        portal.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
-        level.addFreshEntity(portal);
+        Object portal = createPortal(level);
+        if(portal == null)
+        {
+            return;
+        }
+        moveEntity(portal, pos.x, pos.y, pos.z, yaw, 0.0F);
+        addFreshEntity(level, portal);
+    }
+
+    private Object createPortal(ServerLevel level)
+    {
+        try
+        {
+            Class<?> portalClass = Class.forName(NIGHTMARE_PORTAL_CLASS);
+            Object entityType = resolveEntityType(NIGHTMARE_PORTAL_ID).orElse(null);
+            if(entityType == null)
+            {
+                return null;
+            }
+            return portalClass
+                    .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.level.Level.class)
+                    .newInstance(entityType, level);
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+            return null;
+        }
     }
 
     private void applyExitHit(ServerLevel level, ServerPlayer player, Vec3 pos)

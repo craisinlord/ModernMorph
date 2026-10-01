@@ -3,11 +3,6 @@ package com.craisinlord.morph.api.morph;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.craisinlord.morph.api.MorphApi;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,12 +10,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import com.craisinlord.morph.platform.PlatformHelper;
@@ -29,6 +21,8 @@ import org.apache.commons.lang3.RandomStringUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
@@ -380,7 +374,7 @@ public class MorphVariant implements Comparable<MorphVariant>
             {
                 if(value.equals(EntityType.PLAYER))
                 {
-                    entInstance = world.isClientSide ? createPlayer(world, thisVariant.playerUUID) : PlatformHelper.getInstance().createFakePlayer((ServerLevel)world, MorphApi.getApiImpl().getGameProfile(thisVariant.playerUUID, null));
+                    entInstance = world.isClientSide ? createClientPlayer(world, thisVariant.playerUUID) : PlatformHelper.getInstance().createFakePlayer((ServerLevel)world, MorphApi.getApiImpl().getGameProfile(thisVariant.playerUUID, null));
 
                     if(player != null)
                     {
@@ -440,47 +434,90 @@ public class MorphVariant implements Comparable<MorphVariant>
         return entInstance;
     }
 
-    private Player createPlayer(Level world, UUID uuid)
+    private Player createClientPlayer(Level world, UUID uuid)
     {
-        Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         GameProfile gameProfile = MorphApi.getApiImpl().getGameProfile(uuid, null);
-        boolean added = false;
-        if(mc.getConnection().getPlayerInfo(gameProfile.getId()) == null) //we have to assign a PlayerInfo for the player skin to render.
+        try
         {
-            try {
-                java.lang.reflect.Field field = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("playerInfoMap");
-                field.setAccessible(true);
-                Map<UUID, PlayerInfo> map = (Map<UUID, PlayerInfo>) field.get(mc.getConnection());
-                map.put(gameProfile.getId(), new PlayerInfo(gameProfile, false));
+            Class<?> minecraftClass = Class.forName("net.minecraft.client.Minecraft");
+            Object minecraft = minecraftClass.getMethod("getInstance").invoke(null);
+            Method getConnection = minecraftClass.getMethod("getConnection");
+            Object connection = getConnection.invoke(minecraft);
+            if(connection == null)
+            {
+                throw new IllegalStateException("Client connection unavailable when creating player morph preview");
+            }
+
+            Class<?> clientPacketListenerClass = Class.forName("net.minecraft.client.multiplayer.ClientPacketListener");
+            Method getPlayerInfo = clientPacketListenerClass.getMethod("getPlayerInfo", UUID.class);
+            boolean added = false;
+            if(getPlayerInfo.invoke(connection, gameProfile.getId()) == null)
+            {
+                Field playerInfoMapField = clientPacketListenerClass.getDeclaredField("playerInfoMap");
+                playerInfoMapField.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                Map<UUID, Object> playerInfoMap = (Map<UUID, Object>)playerInfoMapField.get(connection);
+                Class<?> playerInfoClass = Class.forName("net.minecraft.client.multiplayer.PlayerInfo");
+                Object playerInfo = playerInfoClass.getConstructor(GameProfile.class, boolean.class).newInstance(gameProfile, false);
+                playerInfoMap.put(gameProfile.getId(), playerInfo);
                 added = true;
-            } catch (Exception e) {
-                // e.printStackTrace();
             }
-        }
 
-        RemotePlayer player = new RemotePlayer((ClientLevel)world, gameProfile);
-        try {
-            java.lang.reflect.Field field = Player.class.getDeclaredField("DATA_PLAYER_MODE_CUSTOMISATION");
-            field.setAccessible(true);
-            net.minecraft.network.syncher.EntityDataAccessor<Byte> accessor = (net.minecraft.network.syncher.EntityDataAccessor<Byte>) field.get(null);
-            player.getEntityData().set(accessor, (byte)127); //All model parts shown
-        } catch (Exception e) {
-            // e.printStackTrace();
-        }
+            Class<?> clientLevelClass = Class.forName("net.minecraft.client.multiplayer.ClientLevel");
+            Class<?> remotePlayerClass = Class.forName("net.minecraft.client.player.RemotePlayer");
+            Player remotePlayer = (Player)remotePlayerClass.getConstructor(clientLevelClass, GameProfile.class).newInstance(world, gameProfile);
 
-        if(added)
+            try
+            {
+                Field customisationField = Player.class.getDeclaredField("DATA_PLAYER_MODE_CUSTOMISATION");
+                customisationField.setAccessible(true);
+                Object accessor = customisationField.get(null);
+                Method getEntityData = Entity.class.getMethod("getEntityData");
+                Object entityData = getEntityData.invoke(remotePlayer);
+                Class<?> synchedEntityDataClass = Class.forName("net.minecraft.network.syncher.SynchedEntityData");
+                Class<?> entityDataAccessorClass = Class.forName("net.minecraft.network.syncher.EntityDataAccessor");
+                Method setMethod = synchedEntityDataClass.getMethod("set", entityDataAccessorClass, Object.class);
+                setMethod.invoke(entityData, accessor, Byte.valueOf((byte)127));
+            }
+            catch(Exception ignored)
+            {
+            }
+
+            if(added)
+            {
+                try
+                {
+                    Field playerInfoMapField = clientPacketListenerClass.getDeclaredField("playerInfoMap");
+                    playerInfoMapField.setAccessible(true);
+                    @SuppressWarnings("unchecked")
+                    Map<UUID, Object> playerInfoMap = (Map<UUID, Object>)playerInfoMapField.get(connection);
+                    playerInfoMap.remove(gameProfile.getId());
+                }
+                catch(Exception ignored)
+                {
+                }
+            }
+
+            return remotePlayer;
+        }
+        catch(Exception e)
         {
-            try {
-                java.lang.reflect.Field field = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("playerInfoMap");
-                field.setAccessible(true);
-                Map<UUID, PlayerInfo> map = (Map<UUID, PlayerInfo>) field.get(mc.getConnection());
-                map.remove(gameProfile.getId());
-            } catch (Exception e) {
-                // e.printStackTrace();
-            }
+            throw new RuntimeException("Failed to create client player morph instance", e);
         }
+    }
 
-        return player;
+    private static String getTranslatedDescriptionId(String descriptionId)
+    {
+        try
+        {
+            Class<?> i18nClass = Class.forName("net.minecraft.client.resources.language.I18n");
+            Method getMethod = i18nClass.getMethod("get", String.class, Object[].class);
+            return (String)getMethod.invoke(null, descriptionId, new Object[0]);
+        }
+        catch(Exception ignored)
+        {
+            return descriptionId;
+        }
     }
 
     public MorphVariant getAsVariant(Variant variant)
@@ -597,7 +634,7 @@ public class MorphVariant implements Comparable<MorphVariant>
             {
                 if(PlatformHelper.getInstance().isClient())
                 {
-                    return I18n.get(type.getDescriptionId()).compareTo(I18n.get(otherType.getDescriptionId()));
+                    return getTranslatedDescriptionId(type.getDescriptionId()).compareTo(getTranslatedDescriptionId(otherType.getDescriptionId()));
                 }
                 return type.getDescriptionId().compareTo(otherType.getDescriptionId());
             }

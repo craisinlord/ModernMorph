@@ -1,19 +1,22 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.ScorpionEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 public class AntarchyEmperorScorpionHardenAbility extends BridgeAbility<AntarchyEmperorScorpionHardenAbility>
 {
+    private static final String SCORPION_ID = "antarchy:scorpion";
+    private static final String EMPEROR_SCORPION_SOUND_ID = "antarchy:emperor_scorpion_roar";
+    private static final int DEFAULT_HARDEN_COOLDOWN = 2400;
+    private static final int DEFAULT_SUMMON_COUNT = 4;
+
     public Integer durationTicks;
     public Integer summonCount;
     public Double summonRadius;
@@ -26,9 +29,9 @@ public class AntarchyEmperorScorpionHardenAbility extends BridgeAbility<Antarchy
     @Override
     public void addHooks()
     {
-        if(cooldown == null) cooldown = AntarchySettings.emperorScorpionHardenCooldownTicks();
+        if(cooldown == null) cooldown = DEFAULT_HARDEN_COOLDOWN;
         if(durationTicks == null) durationTicks = 150;
-        if(summonCount == null) summonCount = AntarchySettings.emperorScorpionMaxSummonedScorpions();
+        if(summonCount == null) summonCount = DEFAULT_SUMMON_COUNT;
         if(summonRadius == null) summonRadius = 4.0D;
         if(animControllerName == null) animControllerName = "main";
         if(animName == null) animName = "harden";
@@ -45,7 +48,11 @@ public class AntarchyEmperorScorpionHardenAbility extends BridgeAbility<Antarchy
 
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, durationTicks, 3, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, durationTicks, 0, false, true));
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), SoundSource.PLAYERS, 1.0F, 0.95F + player.getRandom().nextFloat() * 0.05F);
+        SoundEvent sound = resolveSound(EMPEROR_SCORPION_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 0.95F + player.getRandom().nextFloat() * 0.05F);
+        }
 
         LivingEntity target = getLookTarget(player, 24.0D, 1.5D);
         int count = Math.max(0, summonCount);
@@ -58,7 +65,9 @@ public class AntarchyEmperorScorpionHardenAbility extends BridgeAbility<Antarchy
 
     private void spawnMinion(ServerLevel level, ServerPlayer player, LivingEntity target, int index, int count)
     {
-        ScorpionEntity scorpion = AntarchyNeoforgeEntites.SCORPION.get().create(level);
+        LivingEntity scorpion = (LivingEntity)resolveEntityType(SCORPION_ID)
+                .map(type -> type.create(level))
+                .orElse(null);
         if(scorpion == null)
         {
             return;
@@ -66,13 +75,13 @@ public class AntarchyEmperorScorpionHardenAbility extends BridgeAbility<Antarchy
 
         double angle = (Math.PI * 2.0D * index) / Math.max(1, count);
         Vec3 pos = player.position().add(Math.cos(angle) * summonRadius, 0.0D, Math.sin(angle) * summonRadius);
-        scorpion.moveTo(pos.x, player.getY(), pos.z, player.getYRot(), 0.0F);
-        scorpion.setSummonOwner(player.getUUID());
-        if(target != null)
+        moveEntity(scorpion, pos.x, player.getY(), pos.z, player.getYRot(), 0.0F);
+        invokeAny(scorpion, new String[] { "setSummonOwner" }, new Class<?>[] { java.util.UUID.class }, player.getUUID());
+        if(target != null && scorpion instanceof Mob mob)
         {
-            scorpion.setTarget(target);
+            mob.setTarget(target);
         }
-        level.addFreshEntity(scorpion);
+        addFreshEntity(level, scorpion);
     }
 
     @Override

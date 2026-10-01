@@ -1,12 +1,11 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,6 +19,11 @@ import java.lang.reflect.Method;
 
 public class AntarchyNightmareBiteAbility extends BridgeAbility<AntarchyNightmareBiteAbility>
 {
+    private static final String NIGHTMARE_BITE_ID = "antarchy:nightmare_bite";
+    private static final String NIGHTMARE_BITE_CLASS = "com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity";
+    private static final String DREAD_EFFECT_ID = "antarchy:dread";
+    private static final String NIGHTMARE_BITE_SOUND_ID = "antarchy:nightmare_bite";
+
     public Double range;
     public Double damage;
     public Integer dreadTicks;
@@ -105,7 +109,8 @@ public class AntarchyNightmareBiteAbility extends BridgeAbility<AntarchyNightmar
 
     private void applyDreadEffects(LivingEntity target)
     {
-        target.addEffect(new MobEffectInstance(AntarchyObjects.DREAD.get(), dreadTicks, 0));
+        BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(DREAD_EFFECT_ID))
+                .ifPresent(effect -> target.addEffect(new MobEffectInstance(effect, dreadTicks, 0)));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weaknessTicks, 0));
     }
 
@@ -113,20 +118,29 @@ public class AntarchyNightmareBiteAbility extends BridgeAbility<AntarchyNightmar
     {
         try
         {
+            Class<?> biteClass = Class.forName(NIGHTMARE_BITE_CLASS);
             if(target instanceof Player playerTarget)
             {
-                NightmareBiteEntity.spawnAt(level, playerTarget, false);
+                Method spawnAt = biteClass.getMethod("spawnAt", ServerLevel.class, Player.class, boolean.class);
+                spawnAt.invoke(null, level, playerTarget, false);
                 return true;
             }
 
-            NightmareBiteEntity bite = new NightmareBiteEntity(AntarchyNeoforgeEntites.NIGHTMARE_BITE.get(), level);
+            Object entityType = resolveEntityType(NIGHTMARE_BITE_ID).orElse(null);
+            if(entityType == null)
+            {
+                return false;
+            }
+            Object bite = biteClass
+                    .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.level.Level.class)
+                    .newInstance(entityType, level);
             setField(bite, "targetId", target.getUUID());
             setField(bite, "approachSide", target.getRandom().nextBoolean() ? 1 : -1);
             invoke(bite, "setPhaseTwo", boolean.class, false);
             invoke(bite, "updateTrackingPosition", LivingEntity.class, double.class, target, 0.0D);
-            level.addFreshEntity(bite);
+            addFreshEntity(level, bite);
         }
-        catch(ReflectiveOperationException | RuntimeException ignored)
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
         {
         }
         return false;
@@ -150,7 +164,11 @@ public class AntarchyNightmareBiteAbility extends BridgeAbility<AntarchyNightmar
             target.push(normalized.x * 0.85D, 0.25D, normalized.z * 0.85D);
             target.hurtMarked = true;
         }
-        player.level().playSound(null, target.getX(), target.getY(), target.getZ(), AntarchySoundEvents.NIGHTMARE_BITE.get(), SoundSource.PLAYERS, 1.0F, 0.72F + player.getRandom().nextFloat() * 0.08F);
+        SoundEvent sound = resolveSound(NIGHTMARE_BITE_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, target.getX(), target.getY(), target.getZ(), sound, SoundSource.PLAYERS, 1.0F, 0.72F + player.getRandom().nextFloat() * 0.08F);
+        }
     }
 
     private void setField(Object owner, String fieldName, Object value) throws ReflectiveOperationException

@@ -1,16 +1,18 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.WaterBombEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public class AntarchyToreterrorWaterCannonAbility extends BridgeAbility<AntarchyToreterrorWaterCannonAbility>
 {
+    private static final String WATER_BOMB_CLASS = "com.craisinlord.antarchy.content.entity.WaterBombEntity";
+    private static final String WATER_CANNON_SOUND_ID = "antarchy:water_cannon_fire";
+    private static final double WATER_BOMB_GRAVITY = 0.12D;
+
     public Double range;
     public Double minSpeed;
     public Integer count;
@@ -52,14 +54,22 @@ public class AntarchyToreterrorWaterCannonAbility extends BridgeAbility<Antarchy
         {
             double spread = shots > 1 ? (i - (shots - 1) / 2.0D) * 0.15D : 0.0D;
             Vec3 velocity = new Vec3(baseVelocity.x + spread, baseVelocity.y, baseVelocity.z - spread);
-            WaterBombEntity bomb = new WaterBombEntity(serverLevel, player, Boolean.TRUE.equals(huge));
-            bomb.setPos(from.x, from.y, from.z);
-            bomb.setDeltaMovement(velocity);
-            bomb.hasImpulse = true;
-            serverLevel.addFreshEntity(bomb);
+            Object bomb = createWaterBomb(serverLevel, player);
+            if(bomb == null)
+            {
+                continue;
+            }
+            positionEntity(bomb, from.x, from.y, from.z);
+            setEntityDeltaMovement(bomb, velocity);
+            invokeAny(bomb, new String[] { "setOwner" }, new Class<?>[] { net.minecraft.world.entity.Entity.class }, player);
+            addFreshEntity(serverLevel, bomb);
         }
 
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), AntarchySoundEvents.WATER_CANNON_FIRE.get(), SoundSource.PLAYERS, 0.8F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        SoundEvent sound = resolveSound(WATER_CANNON_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 0.8F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        }
         return true;
     }
 
@@ -70,8 +80,22 @@ public class AntarchyToreterrorWaterCannonAbility extends BridgeAbility<Antarchy
         double travelTicks = Math.max(8.0D, horizontalDistance / minimumSpeed);
         double vx = diff.x / travelTicks;
         double vz = diff.z / travelTicks;
-        double vy = diff.y / travelTicks + 0.5D * AntarchySettings.waterBombGravity() * travelTicks;
+        double vy = diff.y / travelTicks + 0.5D * WATER_BOMB_GRAVITY * travelTicks;
         return new Vec3(vx, vy, vz);
+    }
+
+    private Object createWaterBomb(ServerLevel level, ServerPlayer player)
+    {
+        try
+        {
+            return Class.forName(WATER_BOMB_CLASS)
+                    .getConstructor(ServerLevel.class, net.minecraft.world.entity.LivingEntity.class, boolean.class)
+                    .newInstance(level, player, Boolean.TRUE.equals(huge));
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+            return null;
+        }
     }
 
     @Override

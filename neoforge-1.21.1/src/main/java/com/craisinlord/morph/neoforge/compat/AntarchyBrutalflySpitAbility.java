@@ -1,16 +1,18 @@
 package com.craisinlord.morph.neoforge.compat;
 
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity;
-import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntites;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public class AntarchyBrutalflySpitAbility extends BridgeAbility<AntarchyBrutalflySpitAbility>
 {
+    private static final String BRUTALFLY_ORB_ID = "antarchy:brutalfly_orb";
+    private static final String BRUTALFLY_ORB_CLASS = "com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity";
+    private static final String BRUTALFLY_SOUND_ID = "antarchy:brutalfly_spit";
+
     public Double range;
     public Double velocity;
     public Boolean twinShot;
@@ -47,29 +49,72 @@ public class AntarchyBrutalflySpitAbility extends BridgeAbility<AntarchyBrutalfl
 
         if(Boolean.TRUE.equals(twinShot))
         {
-            launchOrb(serverLevel, player, origin, target, BrutalflyOrbEntity.OrbVariant.POISON, -8.0D);
-            launchOrb(serverLevel, player, origin, target, BrutalflyOrbEntity.OrbVariant.STICKY, 8.0D);
+            launchOrb(serverLevel, player, origin, target, "POISON", -8.0D);
+            launchOrb(serverLevel, player, origin, target, "STICKY", 8.0D);
         }
         else
         {
-            BrutalflyOrbEntity.OrbVariant variant = player.getRandom().nextBoolean()
-                    ? BrutalflyOrbEntity.OrbVariant.POISON
-                    : BrutalflyOrbEntity.OrbVariant.STICKY;
-            launchOrb(serverLevel, player, origin, target, variant, 0.0D);
+            launchOrb(serverLevel, player, origin, target, player.getRandom().nextBoolean() ? "POISON" : "STICKY", 0.0D);
         }
 
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), AntarchySoundEvents.BRUTALFLY_SPIT.get(), SoundSource.PLAYERS, 1.0F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        SoundEvent sound = resolveSound(BRUTALFLY_SOUND_ID);
+        if(sound != null)
+        {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1.0F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        }
         return true;
     }
 
-    private void launchOrb(ServerLevel serverLevel, ServerPlayer player, Vec3 origin, LivingEntity target, BrutalflyOrbEntity.OrbVariant variant, double yawOffsetDegrees)
+    private void launchOrb(ServerLevel serverLevel, ServerPlayer player, Vec3 origin, LivingEntity target, String variantName, double yawOffsetDegrees)
     {
-        BrutalflyOrbEntity orb = new BrutalflyOrbEntity(AntarchyNeoforgeEntites.BRUTALFLY_ORB.get(), player, serverLevel);
-        orb.setOrbVariant(variant);
-        orb.moveTo(origin.x, origin.y, origin.z, player.getYRot(), player.getXRot());
+        Object orb = createOrb(serverLevel, player);
+        if(orb == null)
+        {
+            return;
+        }
+        setOrbVariant(orb, variantName);
+        moveEntity(orb, origin.x, origin.y, origin.z, player.getYRot(), player.getXRot());
         Vec3 shot = createShotVector(player, origin, target, yawOffsetDegrees);
-        orb.shoot(shot.x, shot.y, shot.z, velocity.floatValue(), 0.0F);
-        serverLevel.addFreshEntity(orb);
+        shootEntity(orb, shot, velocity.floatValue(), 0.0F);
+        addFreshEntity(serverLevel, orb);
+    }
+
+    private Object createOrb(ServerLevel level, ServerPlayer player)
+    {
+        try
+        {
+            Class<?> orbClass = Class.forName(BRUTALFLY_ORB_CLASS);
+            Object entityType = resolveEntityType(BRUTALFLY_ORB_ID).orElse(null);
+            if(entityType == null)
+            {
+                return null;
+            }
+            return orbClass
+                    .getConstructor(net.minecraft.world.entity.EntityType.class, net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.level.Level.class)
+                    .newInstance(entityType, player, level);
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+            return null;
+        }
+    }
+
+    private void setOrbVariant(Object orb, String variantName)
+    {
+        if(orb == null)
+        {
+            return;
+        }
+        try
+        {
+            Class<?> variantClass = Class.forName(BRUTALFLY_ORB_CLASS + "$OrbVariant");
+            @SuppressWarnings({ "rawtypes", "unchecked" })
+            Object variant = Enum.valueOf((Class<? extends Enum>)variantClass.asSubclass(Enum.class), variantName);
+            invokeAny(orb, new String[] { "setOrbVariant" }, new Class<?>[] { variantClass }, variant);
+        }
+        catch(ReflectiveOperationException | LinkageError | RuntimeException ignored)
+        {
+        }
     }
 
     private Vec3 createShotVector(ServerPlayer player, Vec3 origin, LivingEntity target, double yawOffsetDegrees)

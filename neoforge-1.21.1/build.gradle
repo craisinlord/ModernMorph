@@ -37,10 +37,6 @@ dependencies {
     compileOnly ":sable-neoforge-1.21.1-2.0.3"
     compileOnly "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4"
 
-    def antarchyJar = rootProject.file('../Antarchy 1.21.1/neoforge-1.21.1/build/libs/antarchy-1.1.1+1.21.1-neoforge.jar')
-    if (antarchyJar.exists()) {
-        compileOnly files(antarchyJar)
-    }
 }
 
 tasks.withType(ProcessResources).configureEach {
